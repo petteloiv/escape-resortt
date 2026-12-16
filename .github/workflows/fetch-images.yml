@@ -12,25 +12,37 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: download and shrink
+        shell: bash
         run: |
-          sudo apt-get -qq update && sudo apt-get -qq install -y imagemagick >/dev/null
+          set +e
           mkdir -p images tmp
+          LOG=images/_fetch-log.txt
+          echo "start $(date -u)" > $LOG
+          CONV=$(command -v magick || command -v convert)
+          echo "converter: ${CONV:-none}" >> $LOG
           ok=0; fail=0
           while read -r url name; do
             [ -z "$url" ] && continue
-            if curl -fsSL --retry 3 "$url" -o tmp/src; then
-              convert tmp/src -resize '1600x1600>' -background white -flatten -quality 82 "images/$name" && ok=$((ok+1)) || fail=$((fail+1))
+            code=$(curl -sSL --retry 3 -A "Mozilla/5.0" -w '%{http_code}' -o tmp/src "$url")
+            if [ "$code" = "200" ]; then
+              if [ -n "$CONV" ] && "$CONV" tmp/src -resize '1600x1600>' -background white -flatten -quality 82 "jpg:images/$name" 2>>$LOG; then
+                ok=$((ok+1)); echo "OK   $name" >> $LOG
+              else
+                cp tmp/src "images/$name"; ok=$((ok+1)); echo "RAW  $name" >> $LOG
+              fi
             else
-              echo "FAIL $name"; fail=$((fail+1))
+              fail=$((fail+1)); echo "FAIL $code $name" >> $LOG
             fi
           done < .github/image-list.txt
           rm -rf tmp
-          echo "ok=$ok fail=$fail"
-          du -sh images
+          echo "ok=$ok fail=$fail size=$(du -sh images | cut -f1)" >> $LOG
+          cat $LOG
       - name: commit
+        shell: bash
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git add images
           git diff --cached --quiet || git commit -m "Newtake 그림 받아서 images 폴더에 추가"
-          git push
+          git pull --rebase origin master
+          git push origin HEAD:master
