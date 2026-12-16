@@ -21,6 +21,14 @@
     background: radial-gradient(circle at 35% 35%, #fff 0 2px, #e3a19a 3px, #b9665e 7px); box-shadow: 0 2px 3px rgba(0,0,0,.35); }
   .team:nth-child(2n)::before { background: radial-gradient(circle at 35% 35%, #fff 0 2px, #a9cbb6 3px, #6d9a7f 7px); }
   .team:nth-child(3n)::before { background: radial-gradient(circle at 35% 35%, #fff 0 2px, #f2d98a 3px, #c9a540 7px); }
+  .teams.many { display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: 12px 10px; }
+  .teams.many .team { padding: 10px 10px 7px; }
+  .teams.many .team .name { font-size: 15px; }
+  .teams.many .team small { font-size: 11px; margin-top: 3px; }
+  .teams.lots { gap: 9px 8px; padding-top: 8px; }
+  .teams.lots .team { padding: 5px 8px 3px; }
+  .teams.lots .team .name { font-size: 14px; }
+  .teams.lots .team small { display: none; }
   .team.out { opacity: .45; filter: grayscale(.5); }
   .team .row { display: flex; align-items: center; gap: 8px; }
   .team .name { flex: 1; font-size: 19px; }
@@ -155,6 +163,8 @@ function revealPanel(room) {
 function renderTeams(room) {
   const box = document.getElementById("teams"); box.innerHTML = "";
   const list = Object.entries(S.teams);
+  box.classList.toggle("many", list.length > 6);
+  box.classList.toggle("lots", list.length > 12);
   if (!list.length) box.append(h("div", { class: "empty-note" }, "아직 입장한 조가 없어요"));
   list.forEach(([name, t]) => {
     const total = room && room.type === "find" ? totalBad(room) : 0;

@@ -445,3 +445,6 @@ body.memo-on .memo { display: flex; }
 .prop3d.note3d { white-space: pre-line; background: linear-gradient(#fbe58f, #f4d56a); color: #6b5a2c; font-family: var(--display); font-weight: 700; font-size: 7px; line-height: 1.2;
   display: grid; place-items: center; text-align: center; padding: 6px; transform-origin: 50% 100%; box-shadow: 0 3px 6px rgba(0,0,0,.2); border-radius: 2px; }
 .prop3d.note3d.near { animation: glow3d 1.4s ease-in-out infinite; }
+
+.entry .num { display: inline-block; min-width: 1.4em; margin-right: .35em; color: var(--accent, #a8756a); font-weight: 700; }
+.zoom-body .ask { margin: -.2em 0 .6em; font-size: .82em; opacity: .7; }

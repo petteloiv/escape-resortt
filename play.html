@@ -148,9 +148,9 @@ function openZoom(room, it, btn) {
   const found = myFound(room);
   // 항목 순서를 섞어서 보여 줘요 (아이템마다 늘 같은 순서, 위반이 항상 맨 위에 오지 않게)
   const order = it.entries.map((_, i) => i).sort((a, b) => hash(it.id + a) - hash(it.id + b));
-  const list = order.map(i => [it.entries[i], i]).map(([en, i]) => {
+  const list = order.map(i => [it.entries[i], i]).map(([en, i], n) => {
     const key = it.id + ":" + i;
-    const b = h("button", { class: "entry" + (found.has(key) ? " found" : "") }, en.text);
+    const b = h("button", { class: "entry" + (found.has(key) ? " found" : "") }, h("span", { class: "num" }, "①②③④⑤"[n] || ""), en.text);
     if (found.has(key)) b.append(h("span", { class: "stamp o" }, "O"));
     b.onclick = () => choose(room, en, key, b);
     return b;
@@ -161,7 +161,7 @@ function openZoom(room, it, btn) {
     const img = h("img", { class: "zoom-img", src: it.zoom, alt: it.name });
     img.onerror = () => img.remove();
     box = h("div", { class: "zoom zoom-photo paper", style: `--fx:${fx};--fy:${fy}` },
-      h("div", { class: "zoom-pic" }, img), h("div", { class: "zoom-body" }, h("h3", null, it.name), list),
+      h("div", { class: "zoom-pic" }, img), h("div", { class: "zoom-body" }, h("h3", null, it.name), h("p", { class: "ask" }, "개선이 필요한 항목을 골라요 · 없을 수도, 여러 개일 수도 있어요"), list),
       h("button", { class: "close", "aria-label": "닫기", onclick: close }, "✕"));
   } else {
     const skin = it.skin || "paper";
