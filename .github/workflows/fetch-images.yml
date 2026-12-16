@@ -1,0 +1,36 @@
+name: fetch-images
+# Newtake 그림을 받아서 작게 줄인 뒤 이 저장소의 images 폴더에 올려요 (한 번만 실행)
+on:
+  push:
+    paths: [".github/image-list.txt", ".github/workflows/fetch-images.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: download and shrink
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y imagemagick >/dev/null
+          mkdir -p images tmp
+          ok=0; fail=0
+          while read -r url name; do
+            [ -z "$url" ] && continue
+            if curl -fsSL --retry 3 "$url" -o tmp/src; then
+              convert tmp/src -resize '1600x1600>' -background white -flatten -quality 82 "images/$name" && ok=$((ok+1)) || fail=$((fail+1))
+            else
+              echo "FAIL $name"; fail=$((fail+1))
+            fi
+          done < .github/image-list.txt
+          rm -rf tmp
+          echo "ok=$ok fail=$fail"
+          du -sh images
+      - name: commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add images
+          git diff --cached --quiet || git commit -m "Newtake 그림 받아서 images 폴더에 추가"
+          git push
