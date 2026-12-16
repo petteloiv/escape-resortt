@@ -140,7 +140,7 @@ function buildEnd() {
 function score(t) { return Object.values((t && t.found) || {}).reduce((a, v) => a + v.length, 0); }
 
 // ---------- 확대 ----------
-function hash(t) { let x = 7; for (const c of t) x = (x * 31 + c.charCodeAt(0)) >>> 0; return x; }
+function hash(t) { let x = 2166136261; for (const c of t) { x ^= c.charCodeAt(0); x = Math.imul(x, 16777619) >>> 0; } x ^= x >>> 15; x = Math.imul(x, 2246822507) >>> 0; x ^= x >>> 13; return x >>> 0; }
 function openZoom(room, it, btn) {
   if (Date.now() < lockUntil || !canPlay()) return;
   const r = btn.getBoundingClientRect();

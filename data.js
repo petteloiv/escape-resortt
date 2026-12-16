@@ -120,6 +120,7 @@ window.GAME = {
           { label: "캐비닛과 소화기", img: PROP + "d-cabinet.jpg", x: -353, z: 49, w: 130, h: 175 },
           { label: "의자와 화분", img: PROP + "d-chair.jpg", x: 107, z: -189, w: 150, h: 150 },
           { label: "화분", img: PROP + "d-plant.jpg", x: 361, z: 164, w: 110, h: 150 },
+          { label: "CCTV 모니터 벽", img: PROP + "d-monwall.jpg", x: -74, z: -400, y: 135, w: 260, h: 146, face: 0 },
           { item: "sign", label: "CCTV 안내판", img: PROP + "1087219326_402df383b16546d5a26d01310b1ca1f9.jpg", x: -279, z: -164, w: 110, h: 150 },
           { item: "door", label: "관제실 출입문", img: PROP + "1087219404_ee20515a7e4648f18699684e8d8b6154.jpg", x: 246, z: -353, w: 180, h: 240, face: 0 },
           { item: "server", label: "녹화 서버", img: PROP + "1087219470_e6f307a2ace4479e85e56e0466feb21c.jpg", x: 279, z: -98, w: 130, h: 180 },
