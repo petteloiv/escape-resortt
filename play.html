@@ -128,7 +128,7 @@ function buildRoom(room) {
   scene.append(ui.banner);
   ui.submit = h("button", { class: "btn gold submit", onclick: () => submit(room) }, "제출하기");
   ui.room = room;
-  const p = page(h("div", { class: "hud" }, h("div", { class: "roomtag paper taped" }, h("small", null, "방 " + room.no), room.name), ui.submit), photo(scene));
+  const p = page(h("div", { class: "hud" }, h("div", { class: "roomtag paper" }, h("small", null, "방 " + room.no), room.name), ui.submit), photo(scene));
   p.classList.add("room");
   return p;
 }
