@@ -1,0 +1,20 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "escape-room-9a76dd06": {
+      "state": {
+        ".read": true,
+        ".write": true,
+        ".validate": "newData.hasChildren(['phase', 'roomIdx'])"
+      },
+      "inbox": {
+        ".read": true,
+        "$msg": {
+          ".write": true,
+          ".validate": "newData.child('type').isString() && newData.child('type').val().length <= 10 && (!newData.child('team').exists() || (newData.child('team').isString() && newData.child('team').val().length <= 12))"
+        }
+      }
+    }
+  }
+}

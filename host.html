@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>개인정보보호 방탈출 · 진행자</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  body { overflow: hidden; }
+  .host { position: fixed; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: minmax(0, 1fr) auto; gap: 14px 20px; padding: 18px 20px 14px; }
+  .main { position: relative; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
+  .main .slots { padding-top: 6px; }
+  .side { min-height: 0; display: flex; flex-direction: column; gap: 18px; align-items: stretch; }
+  .side .clockplate { align-self: center; font-size: 34px; }
+  .teams { overflow: auto; display: flex; flex-direction: column; gap: 16px; padding: 10px 6px 6px; }
+  /* 팀 카드: 핀으로 꽂은 손글씨 쪽지 */
+  .team { --r: -1deg; position: relative; padding: 16px 16px 12px; border-radius: 2px; transform: rotate(var(--r)); transition: opacity .4s, transform .3s; animation: pop .45s;
+    box-shadow: 0 0 0 1px rgba(120,95,70,.15), 0 8px 16px rgba(0,0,0,.3); }
+  .team:nth-child(2n) { --r: .8deg; } .team:nth-child(3n) { --r: -.4deg; }
+  .team::before { content: ""; position: absolute; left: 50%; top: -7px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff 0 2px, #e3a19a 3px, #b9665e 7px); box-shadow: 0 2px 3px rgba(0,0,0,.35); }
+  .team:nth-child(2n)::before { background: radial-gradient(circle at 35% 35%, #fff 0 2px, #a9cbb6 3px, #6d9a7f 7px); }
+  .team:nth-child(3n)::before { background: radial-gradient(circle at 35% 35%, #fff 0 2px, #f2d98a 3px, #c9a540 7px); }
+  .team.out { opacity: .45; filter: grayscale(.5); }
+  .team .row { display: flex; align-items: center; gap: 8px; }
+  .team .name { flex: 1; font-size: 19px; }
+  .bar { position: relative; height: 10px; margin-top: 10px; border-bottom: 1.5px dashed rgba(120,95,70,.35); }
+  .bar i { position: absolute; left: 0; bottom: -2px; height: 8px; border-radius: 6px 3px 7px 4px; background: rgba(232,170,162,.85); transition: width .4s; }
+  .team small { display: block; margin-top: 6px; font-size: 13px; }
+  /* 도장 */
+  .badge { font-family: var(--display); font-weight: 700; font-size: 12px; padding: 1px 7px; border: 2px solid currentColor; border-radius: 4px; color: var(--no); transform: rotate(-8deg); }
+  .badge.gold { color: var(--ok); }
+  .team.done .badge.gold { animation: stamp .3s cubic-bezier(.2,1.6,.4,1); }
+  /* 아래 조작부 */
+  .controls { grid-column: 1 / -1; display: flex; gap: 16px; align-items: center; min-height: 54px; }
+  .controls .sp { flex: 1; }
+  .gear { width: 44px; height: 44px; border-radius: 50%; border: 0; display: grid; place-items: center; color: var(--ink);
+    background: radial-gradient(ellipse at 40% 30%, #fffaf0, #eadfc8); box-shadow: 0 0 0 1px rgba(120,95,70,.25), 0 4px 10px rgba(0,0,0,.3); }
+  .gear svg { width: 22px; height: 22px; }
+  .gear-menu { position: fixed; right: 20px; bottom: 74px; z-index: 40; display: flex; flex-direction: column; gap: 12px; padding: 18px 18px 14px 6px; }
+  .reveal { position: absolute; inset: 8% 6%; overflow: auto; z-index: 6; }
+  .reveal li { margin: 0 0 10px; }
+  .pick { position: absolute; inset: 0; z-index: 8; cursor: crosshair; }
+  .pick .box { position: absolute; border: 2px dashed var(--gold); background: rgba(201,154,58,.15); pointer-events: none; }
+  .pick .old { position: absolute; border: 1.5px solid rgba(255,255,255,.9); background: rgba(150,110,90,.25); pointer-events: none; font-size: 11px; color: #fff; padding: 2px 4px; }
+  .pickout { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 9; background: var(--paper); border-radius: 6px; padding: 8px 12px; font-size: 14px; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+  .big { font-size: clamp(22px, 3vw, 40px); }
+  .empty-note { color: #efe6d6; text-align: center; font-size: 15px; opacity: .8; padding: 20px 0; }
+</style>
+</head>
+<body>
+<div class="host">
+  <div class="main" id="main"></div>
+  <aside class="side"><div id="clockbox"></div><div class="teams" id="teams"></div></aside>
+  <div class="controls" id="controls"></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="data.js"></script>
+<script src="core.js"></script>
+<script>
+const { G, Sync, rooms, badEntries, totalBad, snow, flipClock, sceneImg, h, photo, clockPlate, slotEl } = ER;
+const KEY = "escape-room-v1:host";
+let S = load() || fresh();
+function fresh() { return { phase: "lobby", roomIdx: 0, endsAt: 0, teams: {} }; }
+function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} Sync.publish(S); render(); }
+
+const [plateEl, setClock] = clockPlate(); document.getElementById("clockbox").replaceWith(plateEl);
+let menuOpen = false;
+let picking = false, viewKey = "";
+
+// ---------- 참가자 메시지 ----------
+Sync.onMessage(m => {
+  if (m.type === "hello") return Sync.publish(S);
+  if (m.type === "join") {
+    if (!S.teams[m.team]) S.teams[m.team] = { alive: true, revived: false, found: {}, done: {}, joinedAt: Date.now() };
+    return save();
+  }
+  const t = S.teams[m.team]; if (!t) return;
+  const room = rooms[S.roomIdx];
+  if (m.type === "found" && S.phase === "room" && room.id === m.roomId) {
+    const arr = t.found[room.id] = t.found[room.id] || [];
+    if (!arr.includes(m.key)) arr.push(m.key);
+    if (arr.length >= totalBad(room)) t.done[room.id] = Date.now();
+    save();
+  }
+  if (m.type === "bonus" && S.phase === "room" && room.type === "bonus" && !t.alive && !t.revived && !t.bonusAnswered) {
+    t.bonusAnswered = true;
+    if (m.choice === room.answer) { t.alive = true; t.revived = true; }
+    save();
+  }
+});
+
+// ---------- 진행 ----------
+function openRoom(i) { S.roomIdx = i; S.phase = "room"; S.endsAt = ER.now() + G.roomSeconds * 1000; Object.values(S.teams).forEach(t => delete t.bonusAnswered); save(); }
+function closeRoom() {
+  const room = rooms[S.roomIdx];
+  if (room.type === "find") Object.values(S.teams).forEach(t => { if (!t.done[room.id]) t.alive = false; });
+  S.phase = "closed"; save();
+}
+function next() { S.roomIdx + 1 >= rooms.length ? (S.phase = "end", save()) : openRoom(S.roomIdx + 1); }
+setInterval(() => {
+  setClock(S.phase === "room" ? (S.endsAt - ER.now()) / 1000 : (S.phase === "lobby" ? G.roomSeconds : 0));
+  if (S.phase === "room" && ER.now() >= S.endsAt) closeRoom();
+  ER.mood(S.phase === "lobby" ? "lobby" : S.phase === "end" ? "end" : "room", S.phase === "room" && S.endsAt - ER.now() <= 30000);
+  if (S.phase === "room" && rooms[S.roomIdx].type === "find") {
+    const ts = Object.values(S.teams); if (ts.length && ts.every(t => t.done[rooms[S.roomIdx].id])) closeRoom();
+  }
+}, 250);
+
+// ---------- 화면 ----------
+function render() {
+  const room = rooms[S.roomIdx];
+  renderMain(room);
+  renderTeams(room);
+  renderControls();
+}
+
+function renderMain(room) {
+  const key = S.phase + ":" + S.roomIdx + ":" + picking;
+  const main = document.getElementById("main");
+  if (key === viewKey && S.phase !== "end") return;
+  viewKey = key; main.innerHTML = "";
+  if (S.phase === "lobby") {
+    const url = location.href.replace(/host\.html.*$/, "play.html");
+    const sc = h("div", { class: "scene" }, sceneImg(G.startImage, "리조트 외관"));
+    sc.append(h("div", { class: "center", style: "position:absolute;inset:auto 0 6% 0" }, h("div", { class: "card taped", style: "text-align:center" },
+      h("div", { class: "muted" }, "참가자 입장 주소"), h("div", { class: "big", style: "font-size:20px;word-break:break-all" }, url))));
+    snow(sc, 50); return main.append(photo(sc));
+  }
+  if (S.phase === "end") return main.append(photo(endBoard()));
+  if (room.type === "find") {
+    const slots = h("div", { class: "slots" }, badEntries(room).map((b, i) => slotEl(i, b.entry.label, b.key)));
+    if (S.phase === "reveal") slots.querySelectorAll(".slot").forEach(s => s.classList.add("on"));
+    main.append(slots);
+  }
+  const sc = h("div", { class: "scene" }, sceneImg(room.image, room.name));
+  snow(sc, 35);
+  if (S.phase === "room") ER.roomIntro(room);
+  if (room.type === "find") room.items.forEach(it => sc.append(h("div", { class: "hot", style: `left:${it.x}%;top:${it.y}%;width:${it.w}%;height:${it.h}%;pointer-events:none` })));
+  if (S.phase === "reveal") sc.append(revealPanel(room));
+  if (picking) sc.append(pickLayer(room));
+  main.append(photo(sc));
+}
+
+function revealPanel(room) {
+  if (room.type === "bonus") return h("div", { class: "reveal card taped" }, h("h3", null, room.question), h("p", null, h("b", null, "정답: " + room.choices[room.answer])), h("p", { class: "muted" }, room.why));
+  return h("div", { class: "reveal card taped" }, h("h3", { style: "margin-top:0" }, `정답 · 위반 항목 ${totalBad(room)}개`),
+    h("ol", null, badEntries(room).map(b => h("li", null, h("b", null, b.entry.label), h("div", { class: "muted", style: "font-size:14px" }, `${b.item.name} — ${b.entry.text}`), b.entry.why ? h("div", { style: "font-size:14px" }, b.entry.why) : null))));
+}
+
+function renderTeams(room) {
+  const box = document.getElementById("teams"); box.innerHTML = "";
+  const list = Object.entries(S.teams);
+  if (!list.length) box.append(h("div", { class: "empty-note" }, "아직 입장한 조가 없어요"));
+  list.forEach(([name, t]) => {
+    const total = room && room.type === "find" ? totalBad(room) : 0;
+    const got = room && room.type === "find" ? ((t.found[room.id] || []).length) : 0;
+    const done = room && t.done[room.id];
+    const card = h("div", { class: "team paper" + (t.alive ? "" : " out") + (done ? " done" : "") },
+      h("div", { class: "row" }, h("span", { class: "name" }, name),
+        t.revived ? h("span", { class: "badge gold" }, "부활") : null,
+        !t.alive ? h("span", { class: "badge" }, "완주 실패") : null,
+        done ? h("span", { class: "badge gold" }, "탈출") : null),
+      S.phase === "end" ? h("small", { class: "muted" }, `전체 ${Object.values(t.found).reduce((a, v) => a + v.length, 0)}개 찾음`) :
+      S.phase !== "lobby" && room && room.type === "find" ? h("div", null, h("div", { class: "bar" }, h("i", { style: `width:${total ? got / total * 100 : 0}%` })), h("small", { class: "muted" }, `${got} / ${total} 찾음`)) : h("small", { class: "muted" }, S.phase === "lobby" ? "체크인 완료" : ""),
+      room && room.type === "bonus" && S.phase !== "lobby" ? h("small", { class: "muted" }, t.bonusAnswered ? (t.revived ? "정답, 부활" : "오답") : (t.alive ? "완주 후보" : "응답 대기")) : null);
+    box.append(card);
+  });
+}
+
+function renderControls() {
+  const c = document.getElementById("controls"); c.innerHTML = "";
+  const B = (txt, fn, cls = "btn") => h("button", { class: cls, onclick: fn }, txt);
+  // 지금 단계에 맞는 버튼 하나만 크게
+  if (S.phase === "lobby") c.append(B("시작 · 방 1 열기", () => openRoom(0), "btn gold"));
+  if (S.phase === "room") c.append(B("마감", closeRoom, "btn gold"), B("+1분", () => { S.endsAt += 60000; save(); }, "btn ghost"));
+  if (S.phase === "closed") c.append(rooms[S.roomIdx].type === "find" ? B("정답 공개", () => { S.phase = "reveal"; save(); }, "btn gold") : B(nextLabel(), next, "btn gold"));
+  if (S.phase === "reveal") c.append(B(nextLabel(), next, "btn gold"));
+  c.append(h("span", { class: "sp" }));
+  // 거의 안 쓰는 기능은 톱니 안에 숨김
+  const gear = h("button", { class: "gear", "aria-label": "진행자 도구", onclick: () => { menuOpen = !menuOpen; renderControls(); } });
+  gear.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
+  c.append(gear);
+  document.querySelectorAll(".gear-menu").forEach(n => n.remove());
+  if (menuOpen) {
+    const m = h("div", { class: "gear-menu" });
+    if (S.phase !== "lobby" && S.phase !== "end") m.append(B(picking ? "좌표 찍기 끄기" : "좌표 찍기", () => { picking = !picking; menuOpen = false; render(); }, "btn ghost"));
+    m.append(B("처음부터", () => { menuOpen = false; if (confirm("모든 진행 기록을 지우고 처음부터 시작할까요?")) { S = fresh(); save(); } else renderControls(); }, "btn ghost"));
+    document.body.append(m);
+  }
+}
+function nextLabel() { return S.roomIdx + 1 >= rooms.length ? "체크아웃" : "다음 방 열기"; }
+
+function endBoard() {
+  const ts = Object.entries(S.teams).map(([n, t]) => ({ n, t, s: Object.values(t.found).reduce((a, v) => a + v.length, 0) }));
+  const perfect = ts.filter(x => x.t.alive), rest = ts.filter(x => !x.t.alive).sort((a, b) => b.s - a.s);
+  const sc = h("div", { class: "scene paper" });
+  snow(sc, 60);
+  sc.append(h("div", { class: "center", style: "position:absolute;inset:0" }, h("div", { style: "text-align:center;width:90%" },
+    h("div", { class: "muted", style: "letter-spacing:.2em" }, "CHECK-OUT COMPLETE"),
+    h("div", { class: "big" }, "체크아웃 완료! 메리 크리스마스"),
+    h("p", { class: "muted" }, "무결점 완주"),
+    h("div", { style: "display:flex;gap:12px;justify-content:center;flex-wrap:wrap" }, perfect.length ? perfect.map(x => h("div", { class: "card taped big", style: "padding:14px 22px" }, x.n)) : h("div", { class: "muted" }, "이번엔 없어요")),
+    rest.length ? h("p", { class: "muted", style: "margin-top:24px" }, "찾은 개수 순") : null,
+    h("div", { style: "display:flex;gap:8px;justify-content:center;flex-wrap:wrap" }, rest.map((x, i) => h("span", { class: "card", style: "font-size:15px;padding:8px 14px" }, `${i + 1}. ${x.n} · ${x.s}개`))))));
+  return sc;
+}
+
+// 좌표 찍기: 장면 위에서 드래그 → data.js에 붙여 넣을 좌표 복사
+function pickLayer(room) {
+  const layer = h("div", { class: "pick" });
+  if (room.items) room.items.forEach(it => layer.append(h("div", { class: "old", style: `left:${it.x}%;top:${it.y}%;width:${it.w}%;height:${it.h}%` }, it.name)));
+  const box = h("div", { class: "box" }), out = h("div", { class: "pickout" }, "드래그해서 영역을 그리면 좌표가 복사돼요");
+  layer.append(box, out);
+  let st = null;
+  const pt = e => { const r = layer.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * 100, y: (e.clientY - r.top) / r.height * 100 }; };
+  layer.addEventListener("pointerdown", e => { st = pt(e); layer.setPointerCapture(e.pointerId); });
+  layer.addEventListener("pointermove", e => { if (!st) return; const p = pt(e); Object.assign(box.style, { left: Math.min(st.x, p.x) + "%", top: Math.min(st.y, p.y) + "%", width: Math.abs(p.x - st.x) + "%", height: Math.abs(p.y - st.y) + "%" }); });
+  layer.addEventListener("pointerup", e => {
+    if (!st) return; const p = pt(e); const f = v => Math.round(v * 10) / 10;
+    const txt = `x: ${f(Math.min(st.x, p.x))}, y: ${f(Math.min(st.y, p.y))}, w: ${f(Math.abs(p.x - st.x))}, h: ${f(Math.abs(p.y - st.y))}`;
+    out.textContent = txt + "  (복사됨)"; st = null;
+    navigator.clipboard && navigator.clipboard.writeText(txt).catch(() => {});
+  });
+  return layer;
+}
+
+save();
+</script>
+</body>
+</html>
