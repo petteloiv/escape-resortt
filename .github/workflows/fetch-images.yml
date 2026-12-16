@@ -1,0 +1,35 @@
+name: fetch-images
+# Newtake 그림을 이 저장소의 images 폴더로 받아요 (한 번만 실행, 끝나면 삭제)
+on:
+  push:
+    paths: [".github/image-list.txt", ".github/workflows/fetch-images.yml"]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: clone
+        shell: bash
+        run: git clone --depth 1 "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" repo
+      - name: download
+        shell: bash
+        working-directory: repo
+        run: |
+          set +e
+          mkdir -p images
+          while read -r url name; do
+            [ -z "$url" ] && continue
+            curl -sSL --retry 3 -A "Mozilla/5.0" -o "images/$name" "$url" || echo "FAIL $name"
+          done < .github/image-list.txt
+          ls -la images | tail -15
+      - name: commit
+        shell: bash
+        working-directory: repo
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add images
+          git diff --cached --quiet || git commit -m "장식 소품 그림 추가"
+          git pull --rebase origin master
+          git push origin HEAD:master
