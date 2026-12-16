@@ -25,14 +25,21 @@ window.GAME = {
   rooms: [
     {
       id: "r1", type: "find", no: 1, name: "프런트", theme: "",
-      world: { size: [1000, 1000], start: [0, 330, 0],
+      world: { size: [820, 820], start: [0, 270, 0],
         wall: IMG + "1087209645_213b6682608d454db076552b8ba3faa9.jpg", floor: IMG + "1087209694_08879b27665f4a48af5036aea75834d8.jpg",
         props: [
-          { label: "프런트 데스크", img: PROP + "1087214479_57a4b887949343c5a109106bc697fb9c.jpg", x: 0, z: -330, w: 400, h: 225, face: 0 },
-          { item: "monitor", label: "프런트 모니터", img: PROP + "1087209896_95bd27a357ae4f679e092a5eab606b11.jpg", x: -90, z: -300, y: 92, w: 85, h: 85 },
-          { item: "entrybox", label: "이벤트 응모함", img: PROP + "1087209828_2429d5d5828545289c9740f99537b9aa.jpg", x: 100, z: -300, y: 92, w: 75, h: 75 },
-          { item: "log", label: "파기 관리대장", img: PROP + "1087210012_cd67ae0034634d358b890e9ed8cd850e.jpg", x: 320, z: -150, w: 95, h: 105 },
-          { item: "bin", label: "일반 쓰레기통", img: PROP + "1087209947_7f18bb09fb3940ea9183e561559838ee.jpg", x: -320, z: -80, w: 80, h: 80 }
+          { label: "키 보관 선반", img: PROP + "d-keyshelf.jpg", x: 0, z: -385, w: 360, h: 270, face: 0 },
+          { label: "체크인 키오스크", img: PROP + "d-kiosk.jpg", x: -271, z: -295, w: 90, h: 180 },
+          { label: "크리스마스 트리", img: PROP + "d-tree.jpg", x: 312, z: -320, w: 180, h: 240 },
+          { label: "로비 라운지", img: PROP + "d-lounge.jpg", x: -271, z: 115, w: 300, h: 168, face: 90 },
+          { label: "짐 카트", img: PROP + "d-cart.jpg", x: 320, z: 107, w: 130, h: 175 },
+          { label: "화분과 브로셔", img: PROP + "d-plant.jpg", x: -353, z: -82, w: 120, h: 160 },
+          { label: "램프와 웰컴 사인", img: PROP + "d-lamp.jpg", x: 361, z: -49, w: 110, h: 150 },
+          { label: "프런트 데스크", img: PROP + "1087214479_57a4b887949343c5a109106bc697fb9c.jpg", x: 0, z: -271, w: 400, h: 225, face: 0 },
+          { item: "monitor", label: "프런트 모니터", img: PROP + "1087209896_95bd27a357ae4f679e092a5eab606b11.jpg", x: -74, z: -246, y: 92, w: 85, h: 85 },
+          { item: "entrybox", label: "이벤트 응모함", img: PROP + "1087209828_2429d5d5828545289c9740f99537b9aa.jpg", x: 82, z: -246, y: 92, w: 75, h: 75 },
+          { item: "log", label: "파기 관리대장", img: PROP + "1087210012_cd67ae0034634d358b890e9ed8cd850e.jpg", x: 205, z: -189, w: 95, h: 105 },
+          { item: "bin", label: "일반 쓰레기통", img: PROP + "1087209947_7f18bb09fb3940ea9183e561559838ee.jpg", x: -180, z: -189, w: 80, h: 80 }
         ] },
       image: IMG + "1087142250_92b4750562e144c299b507a087fed17c.jpg",
       items: [
@@ -61,13 +68,17 @@ window.GAME = {
     },
     {
       id: "r2", type: "find", no: 2, name: "백오피스", theme: "저장·관리",
-      world: { size: [1000, 1000], start: [0, 330, 0],
+      world: { size: [820, 820], start: [0, 270, 0],
         wall: IMG + "1087210066_3373cf2d7d334a71ac1b7df8ba15a31c.jpg", floor: IMG + "1087214538_50097a7d673f4425a3d353b2c212c6d9.jpg",
         props: [
-          { item: "cabinet", label: "서류 보관함", img: PROP + "1087214620_e91458fb440544aab1e57dfbce04da96.jpg", x: 320, z: -330, w: 160, h: 215 },
-          { item: "contract", label: "책상 위 서류", img: PROP + "1087214674_54302aa42ecb407b8f305614ff8e1ede.jpg", x: -40, z: -360, w: 230, h: 172, face: 0 },
-          { item: "pc", label: "자리 비운 PC", img: PROP + "1087214745_cd116b017f624192975237a396a6af74.jpg", x: -300, z: -150, w: 240, h: 180 },
-          { item: "account", label: "계정 메모", note: "ID\nteam01", x: -330, z: -125, y: 112, w: 34, h: 30 }
+          { label: "책장", img: PROP + "d-bookshelf.jpg", x: -271, z: -377, w: 170, h: 230, face: 0 },
+          { label: "복합기", img: PROP + "d-printer.jpg", x: 353, z: -49, w: 120, h: 165 },
+          { label: "정수기와 옷걸이", img: PROP + "d-cooler.jpg", x: -361, z: 131, w: 140, h: 190 },
+          { label: "업무 책상", img: PROP + "d-desk2.jpg", x: 246, z: 139, w: 240, h: 180, face: -90 },
+          { item: "cabinet", label: "서류 보관함", img: PROP + "1087214620_e91458fb440544aab1e57dfbce04da96.jpg", x: 262, z: -271, w: 160, h: 215 },
+          { item: "contract", label: "책상 위 서류", img: PROP + "1087214674_54302aa42ecb407b8f305614ff8e1ede.jpg", x: -33, z: -295, w: 230, h: 172, face: 0 },
+          { item: "pc", label: "자리 비운 PC", img: PROP + "1087214745_cd116b017f624192975237a396a6af74.jpg", x: -246, z: -123, w: 240, h: 180 },
+          { item: "account", label: "계정 메모", note: "ID\nteam01", x: -271, z: -102, y: 112, w: 34, h: 30 }
         ] },
       image: IMG + "1087142534_33260a25ba3941daac17427b58e77eb7.jpg",
       items: [
@@ -95,13 +106,16 @@ window.GAME = {
     },
     {
       id: "r4", type: "find", no: 3, name: "CCTV 관제실", theme: "영상정보",
-      world: { size: [1000, 1000], start: [0, 330, 0],
+      world: { size: [820, 820], start: [0, 270, 0],
         wall: IMG + "1087214804_65b8f78d9a2741ac85950cc34f799c65.jpg", floor: IMG + "1087219236_15275c21b40c49e3b804e20edfd38ff2.jpg",
         props: [
-          { item: "sign", label: "CCTV 안내판", img: PROP + "1087219326_402df383b16546d5a26d01310b1ca1f9.jpg", x: -340, z: -200, w: 110, h: 150 },
-          { item: "door", label: "관제실 출입문", img: PROP + "1087219404_ee20515a7e4648f18699684e8d8b6154.jpg", x: 300, z: -430, w: 180, h: 240, face: 0 },
-          { item: "server", label: "녹화 서버", img: PROP + "1087219470_e6f307a2ace4479e85e56e0466feb21c.jpg", x: 340, z: -120, w: 130, h: 180 },
-          { item: "ctrl", label: "관제 모니터", img: PROP + "1087219515_9757e56e2db54e23a3e237d28bbe831f.jpg", x: -90, z: -360, w: 260, h: 195, face: 0 }
+          { label: "캐비닛과 소화기", img: PROP + "d-cabinet.jpg", x: -353, z: 49, w: 130, h: 175 },
+          { label: "의자와 화분", img: PROP + "d-chair.jpg", x: 107, z: -189, w: 150, h: 150 },
+          { label: "화분", img: PROP + "d-plant.jpg", x: 361, z: 164, w: 110, h: 150 },
+          { item: "sign", label: "CCTV 안내판", img: PROP + "1087219326_402df383b16546d5a26d01310b1ca1f9.jpg", x: -279, z: -164, w: 110, h: 150 },
+          { item: "door", label: "관제실 출입문", img: PROP + "1087219404_ee20515a7e4648f18699684e8d8b6154.jpg", x: 246, z: -353, w: 180, h: 240, face: 0 },
+          { item: "server", label: "녹화 서버", img: PROP + "1087219470_e6f307a2ace4479e85e56e0466feb21c.jpg", x: 279, z: -98, w: 130, h: 180 },
+          { item: "ctrl", label: "관제 모니터", img: PROP + "1087219515_9757e56e2db54e23a3e237d28bbe831f.jpg", x: -74, z: -295, w: 260, h: 195, face: 0 }
         ] },
       image: IMG + "1070924639_300288ecc52b4c03a37ac56dfefa17f4.jpg",
       items: [

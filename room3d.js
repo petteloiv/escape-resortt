@@ -24,7 +24,11 @@
         const c = document.createElement("canvas"); c.width = w; c.height = h;
         const g = c.getContext("2d"); g.drawImage(img, 0, 0, w, h);
         const d = g.getImageData(0, 0, w, h), p = d.data;
-        const white = i => p[i] > 228 && p[i + 1] > 228 && p[i + 2] > 222;
+        // 네 모서리 색을 배경색으로 보고, 그와 비슷한 색을 가장자리부터 지워요 (흰색·연회색·연분홍 배경 모두)
+        const corner = (x, y) => { const i = (y * w + x) * 4; return [p[i], p[i + 1], p[i + 2]]; };
+        const cs = [corner(2, 2), corner(w - 3, 2), corner(2, h - 3), corner(w - 3, h - 3)];
+        const bg = [0, 1, 2].map(c => cs.reduce((a, v) => a + v[c], 0) / 4);
+        const white = i => Math.abs(p[i] - bg[0]) + Math.abs(p[i + 1] - bg[1]) + Math.abs(p[i + 2] - bg[2]) < 54 && p[i] + p[i + 1] + p[i + 2] > 560;
         const seen = new Uint8Array(w * h), stack = [];
         for (let x = 0; x < w; x++) stack.push(x, (h - 1) * w + x);
         for (let y = 0; y < h; y++) stack.push(y * w, y * w + w - 1);
@@ -55,7 +59,7 @@
   }
 
   function build(container, room, onPick) {
-    const W = room.world, [RW, RD] = W.size || [1000, 1000], RH = W.height || 320;
+    const W = room.world, [RW, RD] = W.size || [1000, 1000], RH = W.height || 290;
     const view = document.createElement("div"); view.className = "view3d";
     const cam = document.createElement("div"); cam.className = "cam3d";
     view.append(cam);
