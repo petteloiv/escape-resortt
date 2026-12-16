@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>개인정보 개선항목 찾기 · 참가자</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta property="og:title" content="개인정보 개선항목 찾기">
+<meta property="og:description" content="개인정보보호 교육용 게임">
+<meta name="description" content="개인정보보호 교육용 게임">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,13 +19,14 @@
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="data.js"></script>
 <script src="core.js"></script>
 <script src="room3d.js"></script>
 <script>
-const { G, Sync, rooms, badEntries, totalBad, snow, flipClock, pageTurn, sceneImg, h, photo, clockPlate, slotEl } = ER;
+const { G, Sync, rooms, badEntries, totalBad, snow, pageTurn, sceneImg, h, photo } = ER;
 const stage = document.getElementById("stage");
 // 미리보기(preview.html)에서 휴대폰 여러 대를 한 화면에 띄울 때 저장 칸을 나눠요
 const SLOT = new URLSearchParams(location.search).get("slot") || "";
@@ -28,6 +34,8 @@ const K_TEAM = "er-team" + SLOT, K_MEMO = "er-memo" + SLOT;
 let team = sessionStorage.getItem(K_TEAM) || "";
 let state = null, screenKey = "", ui = {};
 let wrong = 0, lockUntil = 0;
+const localFound = {};        // 방별로 이 기기에서 찾은 항목 (진행자 화면 반영 전에도 O 유지)
+const pendingSub = {};        // 제출 버튼을 눌렀는지
 
 // ---------- 메모판 ----------
 const memo = document.getElementById("memo"), memoText = document.getElementById("memoText");
@@ -39,17 +47,22 @@ function memoRoomHeader(room) {
   if (!memoText.value.includes(tag)) { memoText.value += (memoText.value ? "\n" : "") + tag + "\n"; sessionStorage.setItem(K_MEMO, memoText.value); }
 }
 
-// ---------- 상태 수신 ----------
-Sync.onState(s => { state = s; render(); });
-setInterval(tick, 250);
+// ---------- 접속: 익명 로그인 후 상태 받기 ----------
+Sync.signInGuest().then(() => Sync.onState(s => { state = s; render(); }))
+  .catch(() => { stage.innerHTML = ""; stage.append(page(h("div", { class: "center", style: "position:absolute;inset:0" }, h("div", { class: "card" }, "연결하지 못했어요. 잠시 후 새로고침해 주세요.")))); });
+setInterval(() => { if (state) ER.mood(team && me() && state.phase !== "lobby" && state.phase !== "end" ? "room" : state.phase === "end" ? "end" : "lobby"); }, 500);
 
-function me() { return state && state.teams && state.teams[team]; }
-function myFound(room) { const t = me(); return new Set((t && t.found && t.found[room.id]) || []); }
+function me() { const t = state && state.teams && state.teams[team]; return t && t.uid === Sync.uid() ? t : null; }
+function myFound(room) {
+  const t = me();
+  return new Set([...((t && t.found && t.found[room.id]) || []), ...(localFound[room.id] || [])]);
+}
+function mySub(room) { const t = me(); return t && t.sub && t.sub[room.id]; }
 
 function render() {
   const room = state && rooms[state.roomIdx];
   let key;
-  if (!team || !me()) key = "join";
+  if (!team || !me()) key = state && state.phase !== "lobby" ? "late" : "join";
   else if (!state || state.phase === "lobby") key = "wait";
   else if (state.phase === "end") key = "end";
   else key = "room:" + state.roomIdx;
@@ -64,24 +77,29 @@ function render() {
 function build(key, room) {
   ui = {};
   if (key === "join") return buildJoin();
-  if (key === "wait") return page(sceneBlock(G.startImage, "리조트 외관"), h("div", { class: "center", style: "position:absolute;inset:auto 0 6% 0" },
-    h("div", { class: "card taped", style: "text-align:center" }, h("b", null, `${team} 조 체크인 완료`), h("div", { class: "muted", style: "margin-top:6px" }, "진행자가 시작하면 입장해요"))));
+  if (key === "late") return notice("이미 시작했어요", "진행자가 시작한 뒤에는 새로 들어올 수 없어요. 진행자에게 알려 주세요.");
+  if (key === "wait") return notice(`${team} 님 체크인 완료`, "진행자가 시작하면 입장해요");
   if (key === "end") return buildEnd();
   memoRoomHeader(room);
   if (state.phase === "room") ER.roomIntro(room);
-  return room.type === "bonus" ? buildBonus(room) : buildRoom(room);
+  return buildRoom(room);
 }
 
 function page(...kids) { const p = h("div", { class: "page" }, ...kids); snow(p, 40); return p; }
 function sceneBlock(src, alt) { return photo(h("div", { class: "scene" }, sceneImg(src, alt))); }
+function notice(title, sub) {
+  return page(sceneBlock(G.startImage, "리조트 외관"), h("div", { class: "center", style: "position:absolute;inset:auto 0 6% 0" },
+    h("div", { class: "card taped", style: "text-align:center" }, h("b", null, title), h("div", { class: "muted", style: "margin-top:6px" }, sub))));
+}
 
 function buildJoin() {
-  const input = h("input", { class: "text", maxlength: "12", placeholder: "조 이름 (예: 루돌프조)" });
+  const input = h("input", { class: "text", maxlength: "12", placeholder: "닉네임 (예: 루돌프)" });
+  const msg = h("div", { class: "muted", style: "font-size:13px;min-height:1.3em;margin-top:8px;color:var(--no)" });
   const go = () => {
     const name = input.value.trim().replace(/[.#$\[\]\/]/g, ""); if (!name) return input.focus();  // Firebase 키에 못 쓰는 문자 제거
-    team = name; sessionStorage.setItem(K_TEAM, team);
-    Sync.send({ type: "join", team });
-    setTimeout(() => { if (!me()) alert("진행자 화면이 열려 있는지 확인해 주세요."); }, 2500);
+    team = name; sessionStorage.setItem(K_TEAM, team); msg.textContent = "";
+    Sync.send({ type: "join", team }).catch(() => { msg.textContent = "이미 시작해서 들어갈 수 없어요."; });
+    setTimeout(() => { if (!me() && screenKey === "join") msg.textContent = "체크인되지 않았어요. 다른 사람이 쓰는 닉네임인지 확인하고 다시 시도해 주세요."; }, 3000);
   };
   input.addEventListener("keydown", e => e.key === "Enter" && go());
   return page(sceneBlock(G.startImage, "리조트 외관"),
@@ -89,55 +107,44 @@ function buildJoin() {
       h("div", { class: "card taped", style: "width:min(420px,92vw)" },
         h("div", { class: "muted", style: "font-size:13px;letter-spacing:.1em" }, "WELCOME"),
         h("h2", { style: "margin:4px 0 16px" }, G.title),
-        input, h("button", { class: "btn gold", style: "width:calc(100% - 14px);margin-top:16px", onclick: go }, "체크인"),
-        h("div", { class: "muted", style: "font-size:12px;margin-top:10px" }, "이름 같은 개인정보는 입력하지 마세요. 조 이름만 써요."))));
+        input, h("button", { class: "btn gold", style: "width:calc(100% - 14px);margin-top:16px", onclick: go }, "체크인"), msg,
+        h("div", { class: "muted", style: "font-size:12px;margin-top:10px" }, "실명 같은 개인정보는 입력하지 마세요. 닉네임만 써요."))));
 }
 
 function buildRoom(room) {
   const scene = h("div", { class: "scene" }, sceneImg(room.image, room.name));
-  const slots = h("div", { class: "slots" }, badEntries(room).map((b, i) => slotEl(i, b.entry.label, b.key)));
-  const [plate, setClock] = clockPlate();
-  ui.hots = {};
   if (room.world && window.Room3D) {
     // 3D 방: 걸어 다니며 소품을 찾아요
     scene.classList.add("is3d"); scene.innerHTML = "";
     const w = Room3D.build(scene, room, (itemId, el) => { const it = room.items.find(i => i.id === itemId); if (it) openZoom(room, it, el); });
-    ui.hots = w.props; ui.world = w;
+    ui.world = w;
   } else {
     room.items.forEach(it => {
       const b = h("button", { class: "hot", style: `left:${it.x}%;top:${it.y}%;width:${it.w}%;height:${it.h}%`, "aria-label": it.name, onclick: () => openZoom(room, it, b) });
-      ui.hots[it.id] = b; scene.append(b);
+      scene.append(b);
     });
   }
   ui.banner = h("div", { class: "center", style: "position:absolute;inset:0;pointer-events:none;display:none" });
   scene.append(ui.banner);
-  ui.slots = slots; ui.setClock = setClock; ui.room = room;
-  const p = page(h("div", { class: "hud" }, plate, slots), sceneBlockEl(scene));
+  ui.submit = h("button", { class: "btn gold submit", onclick: () => submit(room) }, "제출하기");
+  ui.room = room;
+  const p = page(h("div", { class: "hud" }, h("div", { class: "roomtag paper taped" }, h("small", null, "방 " + room.no), room.name), ui.submit), photo(scene));
   p.classList.add("room");
   return p;
 }
-function sceneBlockEl(scene) { return photo(scene); }
 
-function buildBonus(room) {
-  const scene = h("div", { class: "scene" }, sceneImg(room.image, room.name));
-  const [plate, setClock] = clockPlate();
-  ui.setClock = setClock; ui.room = room;
-  ui.panel = h("div", { class: "center", style: "position:absolute;inset:0" });
-  scene.append(ui.panel);
-  const p = page(h("div", { class: "hud" }, plate), photo(scene));
-  p.classList.add("room");
-  return p;
+function submit(room) {
+  if (!canPlay()) return;
+  if (!confirm("방마다 한 번만 제출할 수 있어요. 지금 제출할까요?")) return;
+  pendingSub[room.id] = true; ui.closeZoom && ui.closeZoom();
+  Sync.send({ type: "submit", team, roomId: room.id });
+  update();
 }
 
 function buildEnd() {
-  const t = me(), perfect = t && t.alive;
-  return page(sceneBlock(G.startImage, "리조트 외관"), h("div", { class: "center", style: "position:absolute;inset:auto 0 6% 0" },
-    h("div", { class: "card taped", style: "text-align:center" },
-      h("div", { class: "muted", style: "font-size:13px;letter-spacing:.15em" }, "CHECK-OUT COMPLETE"),
-      h("h2", { style: "margin:6px 0" }, "체크아웃 완료! 메리 크리스마스"),
-      h("div", { class: "muted" }, perfect ? "한 번도 틀리지 않고 완주했어요" : `${score(t)}개 항목을 찾았어요`))));
+  const t = me(), n = t ? rooms.filter(r => t.sub && t.sub[r.id] && t.sub[r.id].ok).length : 0;
+  return notice("체크아웃 완료! 메리 크리스마스", n === rooms.length ? "모든 방을 탈출했어요" : `${rooms.length}개 방 중 ${n}개 방을 탈출했어요`);
 }
-function score(t) { return Object.values((t && t.found) || {}).reduce((a, v) => a + v.length, 0); }
 
 // ---------- 확대 ----------
 function hash(t) { let x = 2166136261; for (const c of t) { x ^= c.charCodeAt(0); x = Math.imul(x, 16777619) >>> 0; } x ^= x >>> 15; x = Math.imul(x, 2246822507) >>> 0; x ^= x >>> 13; return x >>> 0; }
@@ -157,7 +164,6 @@ function openZoom(room, it, btn) {
   });
   let box;
   if (it.zoom) {
-    // 확대 그림이 있으면: 위에 사진, 아래에 항목 쪽지
     const img = h("img", { class: "zoom-img", src: it.zoom, alt: it.name });
     img.onerror = () => img.remove();
     box = h("div", { class: "zoom zoom-photo paper", style: `--fx:${fx};--fy:${fy}` },
@@ -177,8 +183,9 @@ function openZoom(room, it, btn) {
 function choose(room, en, key, b) {
   if (Date.now() < lockUntil || !canPlay() || b.classList.contains("found")) return;
   if (en.bad) {
+    // 찾은 자리에 O만 표시 (항목 이름·해설·남은 개수는 보여 주지 않음)
     b.classList.add("found"); b.append(h("span", { class: "stamp o" }, "O"));
-    if (en.why) b.append(h("span", { class: "why" }, en.why));
+    (localFound[room.id] = localFound[room.id] || []).push(key);
     Sync.send({ type: "found", team, roomId: room.id, key });
   } else {
     const s = h("span", { class: "stamp x fade" }, "✕"); b.append(s); setTimeout(() => s.remove(), 1600);
@@ -191,45 +198,21 @@ function showLock() {
   document.body.append(el);
   const iv = setInterval(() => { const left = Math.ceil((lockUntil - Date.now()) / 1000); n.textContent = left; if (left <= 0) { clearInterval(iv); el.remove(); } }, 200);
 }
-function canPlay() { const t = me(); return state && state.phase === "room" && !(t && t.done && t.done[rooms[state.roomIdx].id]); }
+function canPlay() { const room = state && rooms[state.roomIdx]; return state && state.phase === "room" && room && !mySub(room) && !pendingSub[room.id]; }
 
 // ---------- 화면 갱신 ----------
 function update() {
   if (!state || !ui.room) return;
-  const room = ui.room, t = me();
-  if (room.type === "find") {
-    const found = myFound(room);
-    ui.slots.querySelectorAll(".slot").forEach(s => s.classList.toggle("on", found.has(s.dataset.key)));
-    room.items.forEach(it => {
-      const bads = it.entries.map((e, i) => e.bad ? it.id + ":" + i : null).filter(Boolean);
-      ui.hots[it.id] && ui.hots[it.id].classList.toggle("done", bads.length > 0 && bads.every(k => found.has(k)));
-    });
-    let msg = "";
-    if (t && t.done && t.done[room.id]) msg = "모두 찾았어요! 진행자를 기다려요";
-    else if (state.phase === "closed") msg = "시간 종료 · 진행자가 해설을 시작해요";
-    else if (state.phase === "reveal") msg = "해설 중이에요";
-    ui.banner.style.display = msg ? "grid" : "none";
-    ui.banner.innerHTML = ""; if (msg) ui.banner.append(h("div", { class: "card" }, h("b", null, msg)));
-    if (msg && ui.closeZoom && state.phase !== "room") ui.closeZoom();
-  } else if (room.type === "bonus") {
-    ui.panel.innerHTML = "";
-    let card;
-    if (t && t.alive && !t.bonusAnswered) card = h("div", { class: "card" }, h("b", null, "완주 후보예요! 잠시 쉬어 가요"));
-    else if (t && t.bonusAnswered) card = h("div", { class: "card" }, h("b", null, t.revived ? "부활 성공! 다시 완주 후보예요" : "아쉬워요. 다음 방에서 계속 도전해요"), h("div", { class: "muted", style: "margin-top:6px" }, room.why));
-    else if (state.phase !== "room") card = h("div", { class: "card" }, h("b", null, "시간 종료"));
-    else card = h("div", { class: "card taped", style: "width:min(520px,92%)" }, h("div", { class: "muted", style: "font-size:13px" }, "부활 찬스 · 한 번만 고를 수 있어요"), h("h3", { style: "margin:6px 0 14px" }, room.question),
-      room.choices.map((c, i) => h("button", { class: "entry", onclick: () => Sync.send({ type: "bonus", team, choice: i }) }, c)));
-    ui.panel.append(card);
-  }
-}
-function tick() {
-  if (state) {
-    const inRoom = !!team && me() && state.phase !== "lobby" && state.phase !== "end";
-    ER.mood(inRoom ? "room" : state.phase === "end" ? "end" : "lobby", state.phase === "room" && state.endsAt - ER.now() <= 30000);
-  }
-  if (!state || !ui.setClock) return;
-  const left = state.phase === "room" ? (state.endsAt - ER.now()) / 1000 : 0;
-  ui.setClock(left);
+  const room = ui.room, sub = mySub(room);
+  let msg = "", sub2 = "";
+  if (state.phase === "room" && (sub || pendingSub[room.id])) msg = "제출 완료! 진행자를 기다려요";
+  else if (state.phase === "closed") msg = "마감됐어요", sub2 = sub && sub.auto ? "찾은 것까지 자동으로 제출했어요" : "진행자가 정답을 공개해요";
+  else if (state.phase === "reveal") msg = sub && sub.ok ? "탈출 성공!" : "아쉽게도 빠뜨린 위반이 있어요", sub2 = sub && sub.ok ? "다음 방을 기다려요" : "다음 방에서 계속 도전해요";
+  ui.banner.style.display = msg ? "grid" : "none";
+  ui.banner.innerHTML = ""; if (msg) ui.banner.append(h("div", { class: "card", style: "text-align:center" }, h("b", null, msg), sub2 ? h("div", { class: "muted", style: "margin-top:6px" }, sub2) : null));
+  ui.submit.disabled = !canPlay();
+  ui.submit.textContent = sub || pendingSub[room.id] || state.phase !== "room" ? "제출 완료" : "제출하기";
+  if (msg && ui.closeZoom) ui.closeZoom();
 }
 </script>
 </body>

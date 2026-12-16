@@ -12,43 +12,61 @@
   function normalize(st) {
     if (!st) return st;
     st.teams = st.teams || {};
-    Object.values(st.teams).forEach(t => { t.found = t.found || {}; t.done = t.done || {}; });
+    Object.values(st.teams).forEach(t => { t.found = t.found || {}; t.sub = t.sub || {}; });
     return st;
   }
 
   const cfg = window.FIREBASE_CONFIG || {};
   const useFB = !!(cfg.databaseURL && window.firebase);
-  let offset = 0;   // 서버 시계와의 차이 (기기마다 시계가 달라도 타이머가 같게)
+  let offset = 0;   // 서버 시계와의 차이
   let Sync;
 
   if (useFB) {
     // ---------- 동기화 (Firebase 모드) ----------
+    // 진행자: 이메일 로그인 / 참가자: 익명 로그인 (개인정보 없이 기기 구분용)
     firebase.initializeApp(cfg);
-    const db = firebase.database();
+    const db = firebase.database(), auth = firebase.auth();
     const root = db.ref(cfg.gamePath || "escape-room");
     db.ref(".info/serverTimeOffset").on("value", s => { offset = s.val() || 0; });
+    const uid = () => auth.currentUser && auth.currentUser.uid;
     Sync = {
       mode: "firebase",
-      // 참가자 → 진행자 (편지함에 넣고, 진행자가 읽으면 지움)
-      send(msg) { root.child("inbox").push(msg); },
-      onMessage(fn) { root.child("inbox").on("child_added", snap => { const m = snap.val(); snap.ref.remove(); if (m) fn(m); }); },
+      uid,
+      onAuth(fn) { auth.onAuthStateChanged(u => fn(u && !u.isAnonymous ? u : null, u)); },
+      signInHost(email, pw) { return auth.signInWithEmailAndPassword(email, pw); },
+      signInGuest() { return auth.currentUser ? Promise.resolve(auth.currentUser) : auth.signInAnonymously().then(c => c.user); },
+      signOut() { return auth.signOut(); },
+      // 참가자 → 진행자 (편지함에 넣고, 진행자가 읽으면 지움). 보낸 기기의 uid를 같이 적음
+      send(msg) { return root.child("inbox").push(Object.assign({}, msg, { uid: uid() })); },
+      onMessage(fn) { root.child("inbox").on("child_added", snap => { const m = snap.val(); snap.ref.remove().catch(() => {}); if (m) fn(m); }); },
       // 진행자 → 모두 (전체 상태)
-      publish(state) { root.child("state").set(JSON.parse(JSON.stringify(state))); },
+      publish(state) { return root.child("state").set(JSON.parse(JSON.stringify(state))).catch(e => Sync.onError && Sync.onError(e)); },
+      fetchState() { return root.child("state").get().then(s => normalize(s.val())); },
       onState(fn) { root.child("state").on("value", snap => { const v = snap.val(); if (v) fn(normalize(v)); }); },
     };
   } else {
-    // ---------- 동기화 (로컬 모드) ----------
+    // ---------- 동기화 (로컬 모드: 같은 브라우저의 탭끼리, 테스트용) ----------
+    const SLOT = new URLSearchParams(location.search).get("slot") || "";
+    let myId = sessionStorage.getItem("er-uid" + SLOT);
+    if (!myId) { myId = "local-" + Math.random().toString(36).slice(2, 10); sessionStorage.setItem("er-uid" + SLOT, myId); }
     Sync = {
       mode: "local",
-      send(msg) { bc && bc.postMessage({ kind: "msg", msg }); },
+      uid: () => myId,
+      onAuth(fn) { fn({ uid: myId, isAnonymous: false }, { uid: myId }); },
+      signInHost() { return Promise.resolve(); },
+      signInGuest() { return Promise.resolve({ uid: myId }); },
+      signOut() { return Promise.resolve(); },
+      send(msg) { bc && bc.postMessage({ kind: "msg", msg: Object.assign({}, msg, { uid: myId }) }); return Promise.resolve(); },
       onMessage(fn) { bc && bc.addEventListener("message", e => e.data.kind === "msg" && fn(e.data.msg)); },
       publish(state) {
         try { localStorage.setItem(CH + ":state", JSON.stringify(state)); } catch (e) {}
         bc && bc.postMessage({ kind: "state", state });
+        return Promise.resolve();
       },
+      fetchState() { try { return Promise.resolve(normalize(JSON.parse(localStorage.getItem(CH + ":state")))); } catch (e) { return Promise.resolve(null); } },
       onState(fn) {
-        bc && bc.addEventListener("message", e => e.data.kind === "state" && fn(e.data.state));
-        try { const s = localStorage.getItem(CH + ":state"); if (s) fn(JSON.parse(s)); } catch (e) {}
+        bc && bc.addEventListener("message", e => e.data.kind === "state" && fn(normalize(e.data.state)));
+        try { const s = localStorage.getItem(CH + ":state"); if (s) fn(normalize(JSON.parse(s))); } catch (e) {}
         bc && bc.postMessage({ kind: "msg", msg: { type: "hello" } });
       },
     };
@@ -81,24 +99,6 @@
     container.appendChild(layer);
   }
 
-  // 플립 시계 (mm:ss)
-  function flipClock(el) {
-    el.classList.add("flip");
-    el.innerHTML = '<span class="d"></span><span class="d"></span><b>:</b><span class="d"></span><span class="d"></span>';
-    const ds = el.querySelectorAll(".d");
-    let last = "";
-    return function set(sec) {
-      sec = Math.max(0, Math.ceil(sec));
-      const str = String(Math.floor(sec / 60)).padStart(2, "0") + String(sec % 60).padStart(2, "0");
-      if (str === last) return;
-      [...str].forEach((c, i) => {
-        if (last[i] !== c) { ds[i].textContent = c; ds[i].classList.remove("tick"); void ds[i].offsetWidth; ds[i].classList.add("tick"); }
-      });
-      last = str;
-      el.classList.toggle("hurry", sec <= 60);
-    };
-  }
-
   // 페이지 넘김 전환
   function pageTurn(stage, build) {
     const old = stage.firstElementChild;
@@ -120,11 +120,10 @@
     return img;
   }
 
-  // 분위기: 로비(살짝 어둡게) / 방(조명 낮춤) / 끝(다시 밝게), 마지막 30초엔 붉은 맥박
-  function mood(m, hurry) {
+  // 분위기: 로비(살짝 어둡게) / 방(조명 낮춤) / 끝(다시 밝게)
+  function mood(m) {
     const b = document.body;
     if (b.dataset.mood !== m) b.dataset.mood = m;
-    b.classList.toggle("hurry", !!hurry);
   }
 
   // 방 입장 연출: 어둠 속 방 이름 → 동그랗게 열리며 방이 보임 (약 2.6초)
@@ -134,26 +133,21 @@
     if (lastIntro === key) return;
     lastIntro = key;
     document.querySelectorAll(".intro").forEach(n => n.remove());
-    const mins = Math.floor(G.roomSeconds / 60), secs = String(G.roomSeconds % 60).padStart(2, "0");
     const el = h("div", { class: "intro" },
       h("div", { class: "iris" }),
       h("div", { class: "intro-text" },
         h("small", null, room.no ? "ROOM " + room.no : "BONUS"),
         h("strong", null, room.name),
         room.theme ? h("span", null, room.theme) : null,
-        h("em", null, room.type === "find" ? `제한 시간 ${mins}:${secs} · 위반 항목을 찾아라` : "기회는 한 번뿐")));
+        h("em", null, "위반 항목을 모두 찾아 제출하라")));
     document.body.append(el);
     setTimeout(() => el.remove(), 2800);
   }
 
   // 액자에 끼운 장면
   function photo(scene) { return h("div", { class: "scene-wrap" }, h("div", { class: "photo paper" }, scene)); }
-  // 타이머 (법랑 키친타이머 모양) → [판, 시계 set 함수]
-  function clockPlate() { const t = h("div", { class: "timer" }); return [h("div", { class: "clockplate" }, t), flipClock(t)]; }
-  // 찾은 항목 칸 (종이 라벨)
-  function slotEl(i, label, key) {
-    return h("div", { class: "slot paper taped", "data-key": key }, h("span", { class: "n" }, "No." + (i + 1)), h("span", { class: "t" }, label));
-  }
+  // 제출 판정: 이 방의 위반을 하나도 빠뜨리지 않았는지
+  const allFound = (room, keys) => badEntries(room).every(b => (keys || []).includes(b.key));
 
   function h(tag, attrs, ...kids) {
     const el = document.createElement(tag);
@@ -167,5 +161,5 @@
     return el;
   }
 
-  window.ER = { G, Sync, now, rooms, badEntries, totalBad, snow, flipClock, pageTurn, sceneImg, h, mood, roomIntro, photo, clockPlate, slotEl };
+  window.ER = { G, Sync, now, rooms, badEntries, totalBad, allFound, snow, pageTurn, sceneImg, h, mood, roomIntro, photo };
 })();

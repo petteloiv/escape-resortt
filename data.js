@@ -5,19 +5,15 @@
 //    진행자 화면 오른쪽 아래 톱니 → [좌표 찍기]로 위치를 찍으면 값이 복사됩니다.
 //  - skin: paper(종이) / monitor(모니터) / sign(안내판) / box(서류함)
 //  - entries: 확대했을 때 보이는 항목. bad: true = 위반 항목
-//  - label: 찾았을 때 화면 위쪽에 표시될 이름
+//  - label: 정답 공개 때 진행자 화면에 보이는 이름 (참가자에게는 O만 보여요)
 //  - zoom: 확대했을 때 위에 보이는 사진 (없으면 종이·모니터 모양으로 표시)
 // ============================================================
-// 그림 위치: 이 저장소의 images 폴더 (Newtake 그림을 받아 1600px JPG로 줄여 둔 것)
+// 그림 위치: images 폴더
 const IMG = "images/";
 const PROP = "images/";
-// 원본 Newtake 주소 (images 폴더에 그림이 없을 때만 대신 씀)
-const NEWTAKE = "https://tv-res.newtake.cloud/sd-gen-save-img/genius_playground/image/76367d82284e4aa8b43b31d2a3c59466/";
 
 window.GAME = {
-  imgFallback: NEWTAKE,          // images 폴더에 그림이 없을 때 대신 쓸 주소
   title: "개인정보 개선항목 찾기",
-  roomSeconds: 300,          // 방당 풀이 시간(초)
   wrongLimit: 3,             // X가 이만큼 쌓이면 잠금
   lockSeconds: 10,           // 잠금 시간(초)
   startImage: IMG + "1070861035_22cb68787d9b4c4597a9056c7be3b7f1.jpg",
@@ -89,6 +85,7 @@ window.GAME = {
           { item: "cabinet", label: "서류 보관함", img: PROP + "1087214620_e91458fb440544aab1e57dfbce04da96.jpg", x: 262, z: -271, w: 160, h: 215 },
           { item: "contract", label: "책상 위 서류", img: PROP + "1087214674_54302aa42ecb407b8f305614ff8e1ede.jpg", x: -33, z: -295, w: 230, h: 172, face: 0 },
           { item: "pc", label: "자리 비운 PC", img: PROP + "1087214745_cd116b017f624192975237a396a6af74.jpg", x: -246, z: -123, w: 240, h: 180 },
+          { item: "locked", label: "잠긴 캐비닛", img: PROP + "d-cabinet.jpg", x: -330, z: 300, w: 130, h: 175 },
           { item: "account", label: "계정 메모", note: "ID\nteam01", x: -271, z: -102, y: 112, w: 34, h: 30 }
         ] },
       image: IMG + "1087142534_33260a25ba3941daac17427b58e77eb7.jpg",
@@ -108,6 +105,13 @@ window.GAME = {
             { text: "표준 개인정보처리위탁 계약서 양식 사용", bad: false },
             { text: "수탁사 교육·점검 조항 포함", bad: false },
             { text: "위탁 업무 범위와 재위탁 제한 조항 명시", bad: false }
+          ] },
+        { id: "locked", name: "잠긴 캐비닛", skin: "box", x: 2, y: 40, w: 8, h: 30,
+          entries: [
+            { text: "퇴직자 서류를 따로 모아 보관 중", bad: false },
+            { text: "캐비닛 잠금장치 사용 중", bad: false },
+            { text: "열쇠는 담당자가 따로 보관", bad: false },
+            { text: "캐비닛 문에 보존기간 표 부착", bad: false }
           ] },
         { id: "account", name: "계정 메모", zoom: IMG + "1087168359_807f5812f4404f87a298e6f6234ea0ba.jpg", skin: "paper", x: 28, y: 45, w: 7, h: 9,
           entries: [

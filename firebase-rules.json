@@ -4,15 +4,15 @@
     ".write": false,
     "escape-room-9a76dd06": {
       "state": {
-        ".read": true,
-        ".write": true,
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid === 'HOST_UID_HERE'",
         ".validate": "newData.hasChildren(['phase', 'roomIdx'])"
       },
       "inbox": {
-        ".read": true,
+        ".read": "auth != null && auth.uid === 'HOST_UID_HERE'",
         "$msg": {
-          ".write": true,
-          ".validate": "newData.child('type').isString() && newData.child('type').val().length <= 10 && (!newData.child('team').exists() || (newData.child('team').isString() && newData.child('team').val().length <= 12))"
+          ".write": "auth != null && ((auth.uid === 'HOST_UID_HERE' && !newData.exists()) || (!data.exists() && newData.child('uid').val() === auth.uid && (newData.child('type').val() !== 'join' || root.child('escape-room-9a76dd06/state/phase').val() === 'lobby')))",
+          ".validate": "!newData.exists() || (newData.hasChildren(['type', 'team', 'uid']) && newData.child('type').val().matches(/^(join|found|submit)$/) && newData.child('team').isString() && newData.child('team').val().length >= 1 && newData.child('team').val().length <= 12 && (!newData.child('roomId').exists() || (newData.child('roomId').isString() && newData.child('roomId').val().length <= 10)) && (!newData.child('key').exists() || (newData.child('key').isString() && newData.child('key').val().length <= 30)))"
         }
       }
     }

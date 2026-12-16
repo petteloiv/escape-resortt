@@ -49,10 +49,10 @@ button { font: inherit; cursor: pointer; }
 /* ============================================================ 배경 */
 body::before {
   content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
-  background: url("images/bg-wide.jpg") center / cover no-repeat, url("https://tv-res.newtake.cloud/sd-gen-save-img/genius_playground/image/76367d82284e4aa8b43b31d2a3c59466/1079889861_7b9fdf7534b649e8a0dc075b6430c30d.jpg") center / cover no-repeat, linear-gradient(#b8c8d6, #dfd9cc);
+  background: url("images/bg-wide.jpg") center / cover no-repeat, linear-gradient(#b8c8d6, #dfd9cc);
 }
 @media (orientation: portrait) {
-  body::before { background: url("images/bg-tall.jpg") center / cover no-repeat, url("https://tv-res.newtake.cloud/sd-gen-save-img/genius_playground/image/76367d82284e4aa8b43b31d2a3c59466/1079890297_a86b3824f4994b4a8dfe659afcb2b1a3.png") center / cover no-repeat, linear-gradient(#b8c8d6, #dfd9cc); }
+  body::before { background: url("images/bg-tall.jpg") center / cover no-repeat, linear-gradient(#b8c8d6, #dfd9cc); }
 }
 /* 배경 위 어둠막: 가운데(방)는 밝게, 가장자리는 어둡게 → 방이 떠 보이도록 */
 body::after {
@@ -448,3 +448,10 @@ body.memo-on .memo { display: flex; }
 
 .entry .num { display: inline-block; min-width: 1.4em; margin-right: .35em; color: var(--accent, #a8756a); font-weight: 700; }
 .zoom-body .ask { margin: -.2em 0 .6em; font-size: .82em; opacity: .7; }
+
+/* 방 이름 라벨 + 제출 버튼 */
+.roomtag { --r: -1.2deg; position: relative; padding: 10px 18px 8px; transform: rotate(var(--r)); font-family: var(--display); font-weight: 700; font-size: 17px;
+  box-shadow: 0 0 0 1px rgba(120,95,70,.15), 0 6px 14px rgba(0,0,0,.28); }
+.roomtag small { display: block; font-size: 11px; letter-spacing: .12em; color: var(--accent); font-weight: 500; }
+.btn.submit { min-width: 150px; }
+.btn.submit:disabled { opacity: .55; filter: grayscale(.4); cursor: default; }
