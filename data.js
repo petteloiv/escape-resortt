@@ -8,12 +8,14 @@
 //  - label: 찾았을 때 화면 위쪽에 표시될 이름
 //  - zoom: 확대했을 때 위에 보이는 사진 (없으면 종이·모니터 모양으로 표시)
 // ============================================================
-// 그림 위치: images 폴더 (같은 주소라 3D 소품 흰 배경이 지워져요)
-// images 폴더가 없을 때는 아래 두 줄의 // 를 서로 바꾸면 Newtake 주소에서 바로 불러와요
-// const IMG = "https://tv-res.newtake.cloud/sd-gen-save-img/genius_playground/image/76367d82284e4aa8b43b31d2a3c59466/";
-const IMG = "images/";
+// 그림 위치: 기본은 Newtake 주소에서 바로 불러와요
+const IMG = "https://tv-res.newtake.cloud/sd-gen-save-img/genius_playground/image/76367d82284e4aa8b43b31d2a3c59466/";
+// 3D 방 소품만 images 폴더에서 불러와요 (같은 주소라 흰 배경이 지워져요)
+// images 폴더에 없으면 자동으로 Newtake 주소에서 불러와 카드 모양으로 보여요
+const PROP = "images/";
 
 window.GAME = {
+  imgFallback: IMG,          // images 폴더에 그림이 없을 때 대신 쓸 주소
   title: "개인정보보호 방탈출",
   roomSeconds: 300,          // 방당 풀이 시간(초)
   wrongLimit: 3,             // X가 이만큼 쌓이면 잠금
@@ -26,11 +28,11 @@ window.GAME = {
       world: { size: [1000, 1000], start: [0, 330, 0],
         wall: IMG + "1087209645_213b6682608d454db076552b8ba3faa9.png", floor: IMG + "1087209694_08879b27665f4a48af5036aea75834d8.jpg",
         props: [
-          { label: "프런트 데스크", img: IMG + "1087214479_57a4b887949343c5a109106bc697fb9c.png", x: 0, z: -330, w: 400, h: 225, face: 0 },
-          { item: "monitor", label: "프런트 모니터", img: IMG + "1087209896_95bd27a357ae4f679e092a5eab606b11.jpg", x: -90, z: -300, y: 145, w: 85, h: 85 },
-          { item: "entrybox", label: "이벤트 응모함", img: IMG + "1087209828_2429d5d5828545289c9740f99537b9aa.jpg", x: 100, z: -300, y: 145, w: 75, h: 75 },
-          { item: "log", label: "파기 관리대장", img: IMG + "1087210012_cd67ae0034634d358b890e9ed8cd850e.png", x: 320, z: -150, w: 95, h: 105 },
-          { item: "bin", label: "일반 쓰레기통", img: IMG + "1087209947_7f18bb09fb3940ea9183e561559838ee.jpg", x: -320, z: -80, w: 80, h: 80 }
+          { label: "프런트 데스크", img: PROP + "1087214479_57a4b887949343c5a109106bc697fb9c.png", x: 0, z: -330, w: 400, h: 225, face: 0 },
+          { item: "monitor", label: "프런트 모니터", img: PROP + "1087209896_95bd27a357ae4f679e092a5eab606b11.jpg", x: -90, z: -300, y: 145, w: 85, h: 85 },
+          { item: "entrybox", label: "이벤트 응모함", img: PROP + "1087209828_2429d5d5828545289c9740f99537b9aa.jpg", x: 100, z: -300, y: 145, w: 75, h: 75 },
+          { item: "log", label: "파기 관리대장", img: PROP + "1087210012_cd67ae0034634d358b890e9ed8cd850e.png", x: 320, z: -150, w: 95, h: 105 },
+          { item: "bin", label: "일반 쓰레기통", img: PROP + "1087209947_7f18bb09fb3940ea9183e561559838ee.jpg", x: -320, z: -80, w: 80, h: 80 }
         ] },
       image: IMG + "1087142250_92b4750562e144c299b507a087fed17c.png",
       items: [
@@ -62,9 +64,9 @@ window.GAME = {
       world: { size: [1000, 1000], start: [0, 330, 0],
         wall: IMG + "1087210066_3373cf2d7d334a71ac1b7df8ba15a31c.png", floor: IMG + "1087214538_50097a7d673f4425a3d353b2c212c6d9.jpg",
         props: [
-          { item: "cabinet", label: "서류 보관함", img: IMG + "1087214620_e91458fb440544aab1e57dfbce04da96.png", x: 320, z: -330, w: 160, h: 215 },
-          { item: "contract", label: "책상 위 서류", img: IMG + "1087214674_54302aa42ecb407b8f305614ff8e1ede.jpg", x: -40, z: -360, w: 230, h: 172, face: 0 },
-          { item: "pc", label: "자리 비운 PC", img: IMG + "1087214745_cd116b017f624192975237a396a6af74.jpg", x: -300, z: -150, w: 240, h: 180 },
+          { item: "cabinet", label: "서류 보관함", img: PROP + "1087214620_e91458fb440544aab1e57dfbce04da96.png", x: 320, z: -330, w: 160, h: 215 },
+          { item: "contract", label: "책상 위 서류", img: PROP + "1087214674_54302aa42ecb407b8f305614ff8e1ede.jpg", x: -40, z: -360, w: 230, h: 172, face: 0 },
+          { item: "pc", label: "자리 비운 PC", img: PROP + "1087214745_cd116b017f624192975237a396a6af74.jpg", x: -300, z: -150, w: 240, h: 180 },
           { item: "account", label: "계정 메모", note: "팀 공용계정\nID: team01", x: -215, z: -95, y: 115, w: 62, h: 56 }
         ] },
       image: IMG + "1087142534_33260a25ba3941daac17427b58e77eb7.png",
@@ -96,10 +98,10 @@ window.GAME = {
       world: { size: [1000, 1000], start: [0, 330, 0],
         wall: IMG + "1087214804_65b8f78d9a2741ac85950cc34f799c65.jpg", floor: IMG + "1087219236_15275c21b40c49e3b804e20edfd38ff2.jpg",
         props: [
-          { item: "sign", label: "CCTV 안내판", img: IMG + "1087219326_402df383b16546d5a26d01310b1ca1f9.png", x: -340, z: -200, w: 110, h: 150 },
-          { item: "door", label: "관제실 출입문", img: IMG + "1087219404_ee20515a7e4648f18699684e8d8b6154.jpg", x: 300, z: -430, w: 180, h: 240, face: 0 },
-          { item: "server", label: "녹화 서버", img: IMG + "1087219470_e6f307a2ace4479e85e56e0466feb21c.jpg", x: 340, z: -120, w: 130, h: 180 },
-          { item: "ctrl", label: "관제 모니터", img: IMG + "1087219515_9757e56e2db54e23a3e237d28bbe831f.jpg", x: -90, z: -360, w: 260, h: 195, face: 0 }
+          { item: "sign", label: "CCTV 안내판", img: PROP + "1087219326_402df383b16546d5a26d01310b1ca1f9.png", x: -340, z: -200, w: 110, h: 150 },
+          { item: "door", label: "관제실 출입문", img: PROP + "1087219404_ee20515a7e4648f18699684e8d8b6154.jpg", x: 300, z: -430, w: 180, h: 240, face: 0 },
+          { item: "server", label: "녹화 서버", img: PROP + "1087219470_e6f307a2ace4479e85e56e0466feb21c.jpg", x: 340, z: -120, w: 130, h: 180 },
+          { item: "ctrl", label: "관제 모니터", img: PROP + "1087219515_9757e56e2db54e23a3e237d28bbe831f.jpg", x: -90, z: -360, w: 260, h: 195, face: 0 }
         ] },
       image: IMG + "1070924639_300288ecc52b4c03a37ac56dfefa17f4.jpg",
       items: [

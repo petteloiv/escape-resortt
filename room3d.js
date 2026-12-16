@@ -43,6 +43,9 @@
     };
     // 외부 허용(CORS)이 안 되는 서버면 여기로 옴 → 일반 방식으로 다시 불러와서 카드 모양으로 보여 줌
     img.onerror = () => {
+      // images 폴더에 없으면 Newtake 주소로 다시 시도
+      const fb = (window.GAME || {}).imgFallback;
+      if (fb && !/^https?:/.test(src)) return cutout(fb + src.split("/").pop(), done);
       const plain = new Image();
       plain.onload = () => done(src, false);
       plain.onerror = () => done(null, false);
