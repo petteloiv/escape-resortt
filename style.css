@@ -52,7 +52,7 @@ body::before {
   background: url("images/bg-wide.jpg") center / cover no-repeat, url("https://tv-res.newtake.cloud/sd-gen-save-img/genius_playground/image/76367d82284e4aa8b43b31d2a3c59466/1079889861_7b9fdf7534b649e8a0dc075b6430c30d.jpg") center / cover no-repeat, linear-gradient(#b8c8d6, #dfd9cc);
 }
 @media (orientation: portrait) {
-  body::before { background: url("images/bg-tall.png") center / cover no-repeat, url("https://tv-res.newtake.cloud/sd-gen-save-img/genius_playground/image/76367d82284e4aa8b43b31d2a3c59466/1079890297_a86b3824f4994b4a8dfe659afcb2b1a3.png") center / cover no-repeat, linear-gradient(#b8c8d6, #dfd9cc); }
+  body::before { background: url("images/bg-tall.jpg") center / cover no-repeat, url("https://tv-res.newtake.cloud/sd-gen-save-img/genius_playground/image/76367d82284e4aa8b43b31d2a3c59466/1079890297_a86b3824f4994b4a8dfe659afcb2b1a3.png") center / cover no-repeat, linear-gradient(#b8c8d6, #dfd9cc); }
 }
 /* 배경 위 어둠막: 가운데(방)는 밝게, 가장자리는 어둡게 → 방이 떠 보이도록 */
 body::after {
@@ -442,6 +442,6 @@ body.memo-on .memo { display: flex; }
 .pad3d .pk { border: 0; border-radius: 10px; background: rgba(251,247,238,.85); color: var(--ink); font-size: 16px; box-shadow: 0 3px 8px rgba(0,0,0,.25); touch-action: none; }
 .pad3d .up { grid-area: 1 / 2; } .pad3d .left { grid-area: 2 / 1; } .pad3d .down { grid-area: 2 / 2; } .pad3d .right { grid-area: 2 / 3; }
 @media (hover: hover) and (pointer: fine) { .pad3d { opacity: .55; } .pad3d:hover { opacity: 1; } }
-.prop3d.note3d { white-space: pre-line; background: linear-gradient(#fbe58f, #f4d56a); color: #6b5a2c; font-family: var(--display); font-weight: 700; font-size: 10px; line-height: 1.2;
+.prop3d.note3d { white-space: pre-line; background: linear-gradient(#fbe58f, #f4d56a); color: #6b5a2c; font-family: var(--display); font-weight: 700; font-size: 7px; line-height: 1.2;
   display: grid; place-items: center; text-align: center; padding: 6px; transform-origin: 50% 100%; box-shadow: 0 3px 6px rgba(0,0,0,.2); border-radius: 2px; }
 .prop3d.note3d.near { animation: glow3d 1.4s ease-in-out infinite; }
