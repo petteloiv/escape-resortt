@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>개인정보 틀린그림찾기 · 참가자</title>
+<title>개인정보 개선항목 찾기 · 참가자</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -140,12 +140,15 @@ function buildEnd() {
 function score(t) { return Object.values((t && t.found) || {}).reduce((a, v) => a + v.length, 0); }
 
 // ---------- 확대 ----------
+function hash(t) { let x = 7; for (const c of t) x = (x * 31 + c.charCodeAt(0)) >>> 0; return x; }
 function openZoom(room, it, btn) {
   if (Date.now() < lockUntil || !canPlay()) return;
   const r = btn.getBoundingClientRect();
   const fx = r.left + r.width / 2 - innerWidth / 2 + "px", fy = r.top + r.height / 2 - innerHeight / 2 + "px";
   const found = myFound(room);
-  const list = it.entries.map((en, i) => {
+  // 항목 순서를 섞어서 보여 줘요 (아이템마다 늘 같은 순서, 위반이 항상 맨 위에 오지 않게)
+  const order = it.entries.map((_, i) => i).sort((a, b) => hash(it.id + a) - hash(it.id + b));
+  const list = order.map(i => [it.entries[i], i]).map(([en, i]) => {
     const key = it.id + ":" + i;
     const b = h("button", { class: "entry" + (found.has(key) ? " found" : "") }, en.text);
     if (found.has(key)) b.append(h("span", { class: "stamp o" }, "O"));

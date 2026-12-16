@@ -16,7 +16,7 @@ const NEWTAKE = "https://tv-res.newtake.cloud/sd-gen-save-img/genius_playground/
 
 window.GAME = {
   imgFallback: NEWTAKE,          // images 폴더에 그림이 없을 때 대신 쓸 주소
-  title: "개인정보 틀린그림찾기",
+  title: "개인정보 개선항목 찾기",
   roomSeconds: 300,          // 방당 풀이 시간(초)
   wrongLimit: 3,             // X가 이만큼 쌓이면 잠금
   lockSeconds: 10,           // 잠금 시간(초)
@@ -52,17 +52,20 @@ window.GAME = {
           ] },
         { id: "monitor", name: "프런트 모니터", zoom: IMG + "1087168029_748c01e5cecb44809dd282ae5b89dc27.jpg", skin: "monitor", x: 40, y: 38, w: 12, h: 14,
           entries: [
-            { text: "투숙객 성명 · 객실번호 · 체크아웃 일자 (리스트성은 마스킹)", bad: false }
+            { text: "투숙객 성명 · 객실번호 · 체크아웃 일자 (리스트성은 마스킹)", bad: false },
+            { text: "자리 비우면 5분 뒤 화면 잠금 설정", bad: false }
           ] },
         { id: "bin", name: "일반 쓰레기통", zoom: IMG + "1087168075_7ca3e14da1d647448b971fcdb2308930.jpg", skin: "box", x: 30, y: 70, w: 8, h: 14,
           entries: [
             { text: "예약 확인서를 그대로 버림", bad: true, label: "서류를 일반 쓰레기로 배출",
-              why: "종이 문서는 파쇄하거나 소각해서 복원할 수 없게 해요." }
+              why: "종이 문서는 파쇄하거나 소각해서 복원할 수 없게 해요." },
+            { text: "빈 음료컵과 과자 포장지", bad: false }
           ] },
         { id: "log", name: "파기 관리대장", zoom: IMG + "1087168132_8fada44ee0de495a9332b9c66a40c81e.jpg", skin: "paper", x: 70, y: 55, w: 10, h: 12,
           entries: [
             { text: "보유기간 지난 고객 정보: 내년에 한꺼번에 파기 예정", bad: true, label: "파기 지연",
-              why: "보유기간이 끝나거나 목적을 달성하면 지체 없이 파기해요." }
+              why: "보유기간이 끝나거나 목적을 달성하면 지체 없이 파기해요." },
+            { text: "지난달 파기 기록: 일시·대상·방법·확인자 서명 기재", bad: false }
           ] }
       ]
     },
@@ -86,21 +89,26 @@ window.GAME = {
           entries: [
             { text: "개인정보가 담긴 서류를 일반 업무 서류와 같은 칸에 섞어서 보관 중 · 입사자·퇴직자 서류를 같은 파일에 넣어서 보관 중", bad: true,
               label: "개인정보 서류 미분리 보관",
-              why: "개인정보 서류는 다른 서류와 분리해서 잠금장치가 있는 곳에 보관해요. 퇴직자의 정보는 분리 보관해요." }
+              why: "개인정보 서류는 다른 서류와 분리해서 잠금장치가 있는 곳에 보관해요. 퇴직자의 정보는 분리 보관해요." },
+            { text: "서류철 표지에 보존기간 표시", bad: false }
           ] },
         { id: "contract", name: "책상 위 서류", zoom: IMG + "1087168266_1b48b2ee303a4de087675a85925398ab.jpg", skin: "paper", x: 45, y: 58, w: 12, h: 12,
           entries: [
-            { text: "특산품 판매 위탁 계약서", bad: false }
+            { text: "특산품 판매 위탁 계약서", bad: false },
+            { text: "표준 개인정보처리위탁 계약서 양식 사용", bad: false },
+            { text: "수탁사 교육·점검 조항 포함", bad: false }
           ] },
         { id: "account", name: "계정 메모", zoom: IMG + "1087168359_807f5812f4404f87a298e6f6234ea0ba.jpg", skin: "paper", x: 28, y: 45, w: 7, h: 9,
           entries: [
             { text: "팀 공용 계정 team01 함께 사용", bad: true, label: "공용 계정 사용",
-              why: "계정은 사람마다 따로 만들고 공유하지 않아요." }
+              why: "계정은 사람마다 따로 만들고 공유하지 않아요." },
+            { text: "개인 계정 비밀번호 주기적 변경", bad: false }
           ] },
         { id: "pc", name: "자리 비운 PC", zoom: IMG + "1087168414_9715bcbc2613430fa18c081cf18b1876.jpg", skin: "monitor", x: 15, y: 38, w: 12, h: 16,
           entries: [
             { text: "화면이 열린 채 자리를 비움", bad: true, label: "자리 비울 때 화면 미잠금",
-              why: "자리를 비울 때는 화면을 잠가요." }
+              why: "자리를 비울 때는 화면을 잠가요." },
+            { text: "백신 최신 업데이트 완료", bad: false }
           ] }
       ]
     },
@@ -131,16 +139,19 @@ window.GAME = {
         { id: "door", name: "관제실 출입문", zoom: IMG + "1087175023_8d09f995241e4422abe47109202acfed.jpg", skin: "box", x: 82, y: 30, w: 12, h: 40,
           entries: [
             { text: "출입문 상시 개방, 출입 기록 없음", bad: true, label: "관제실 출입통제 없음",
-              why: "영상정보처리기기 운영 공간은 출입을 통제하고 기록해요." }
+              why: "영상정보처리기기 운영 공간은 출입을 통제하고 기록해요." },
+            { text: "문에 '관계자 외 출입금지' 표지 부착", bad: false }
           ] },
         { id: "server", name: "녹화 서버", zoom: IMG + "1087175111_460aa341f2354695b53af2787cae62ea.jpg", skin: "monitor", x: 62, y: 35, w: 10, h: 25,
           entries: [
             { text: "보관기간 지난 영상도 삭제하지 않고 계속 보관 (리조트 로비 영상 30일째 보관 중)", bad: true, label: "보관기간 지난 영상 미파기",
-              why: "운영·관리 방침에 정한 보관기간이 지나면 지체 없이 파기해요." }
+              why: "운영·관리 방침에 정한 보관기간이 지나면 지체 없이 파기해요." },
+            { text: "서버 접근은 관리자 계정으로만 가능", bad: false }
           ] },
         { id: "ctrl", name: "관제 모니터", zoom: IMG + "1087175222_d5f588c5aa5b4b55a49a18958b9b9a31.jpg", skin: "monitor", x: 28, y: 38, w: 14, h: 18,
           entries: [
-            { text: "관제 PC 화면 보호기와 로그인 설정 완료", bad: false }
+            { text: "관제 PC 화면 보호기와 로그인 설정 완료", bad: false },
+            { text: "관제 화면이 외부인 시야에 보이지 않게 배치", bad: false }
           ] }
       ]
     }
