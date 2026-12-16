@@ -10,9 +10,13 @@ jobs:
   fetch:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # 이 저장소는 SHA-256 방식이라 actions/checkout 대신 git으로 직접 받아요
+      - name: clone
+        shell: bash
+        run: git clone --depth 1 "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" repo
       - name: download and shrink
         shell: bash
+        working-directory: repo
         run: |
           set +e
           mkdir -p images tmp
@@ -39,6 +43,7 @@ jobs:
           cat $LOG
       - name: commit
         shell: bash
+        working-directory: repo
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
