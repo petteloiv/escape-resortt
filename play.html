@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>개인정보보호 방탈출 · 참가자</title>
+<title>개인정보 틀린그림찾기 · 참가자</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -202,7 +202,7 @@ function update() {
       ui.hots[it.id] && ui.hots[it.id].classList.toggle("done", bads.length > 0 && bads.every(k => found.has(k)));
     });
     let msg = "";
-    if (t && t.done && t.done[room.id]) msg = "탈출 성공! 진행자를 기다려요";
+    if (t && t.done && t.done[room.id]) msg = "모두 찾았어요! 진행자를 기다려요";
     else if (state.phase === "closed") msg = "시간 종료 · 진행자가 해설을 시작해요";
     else if (state.phase === "reveal") msg = "해설 중이에요";
     ui.banner.style.display = msg ? "grid" : "none";

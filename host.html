@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>개인정보보호 방탈출 · 진행자</title>
+<title>개인정보 틀린그림찾기 · 진행자</title>
 <link rel="stylesheet" href="style.css">
 <style>
   body { overflow: hidden; }
@@ -164,7 +164,7 @@ function renderTeams(room) {
       h("div", { class: "row" }, h("span", { class: "name" }, name),
         t.revived ? h("span", { class: "badge gold" }, "부활") : null,
         !t.alive ? h("span", { class: "badge" }, "완주 실패") : null,
-        done ? h("span", { class: "badge gold" }, "탈출") : null),
+        done ? h("span", { class: "badge gold" }, "다 찾음") : null),
       S.phase === "end" ? h("small", { class: "muted" }, `전체 ${Object.values(t.found).reduce((a, v) => a + v.length, 0)}개 찾음`) :
       S.phase !== "lobby" && room && room.type === "find" ? h("div", null, h("div", { class: "bar" }, h("i", { style: `width:${total ? got / total * 100 : 0}%` })), h("small", { class: "muted" }, `${got} / ${total} 찾음`)) : h("small", { class: "muted" }, S.phase === "lobby" ? "체크인 완료" : ""),
       room && room.type === "bonus" && S.phase !== "lobby" ? h("small", { class: "muted" }, t.bonusAnswered ? (t.revived ? "정답, 부활" : "오답") : (t.alive ? "완주 후보" : "응답 대기")) : null);

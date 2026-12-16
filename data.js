@@ -16,7 +16,7 @@ const NEWTAKE = "https://tv-res.newtake.cloud/sd-gen-save-img/genius_playground/
 
 window.GAME = {
   imgFallback: NEWTAKE,          // images 폴더에 그림이 없을 때 대신 쓸 주소
-  title: "개인정보보호 방탈출",
+  title: "개인정보 틀린그림찾기",
   roomSeconds: 300,          // 방당 풀이 시간(초)
   wrongLimit: 3,             // X가 이만큼 쌓이면 잠금
   lockSeconds: 10,           // 잠금 시간(초)
