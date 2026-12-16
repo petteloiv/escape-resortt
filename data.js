@@ -133,12 +133,15 @@ window.GAME = {
         wall: IMG + "1087214804_65b8f78d9a2741ac85950cc34f799c65.jpg", floor: IMG + "1087219236_15275c21b40c49e3b804e20edfd38ff2.jpg",
         props: [
           { label: "캐비닛과 소화기", img: PROP + "d-cabinet.jpg", x: -353, z: 49, w: 130, h: 175 },
-          { label: "의자와 화분", img: PROP + "d-chair.jpg", x: -250, z: -160, w: 150, h: 150 },
-          { label: "화분", img: PROP + "d-plant.jpg", x: 361, z: 164, w: 110, h: 150 },
+          { label: "의자와 화분", img: PROP + "d-chair.jpg", x: -230, z: -60, w: 150, h: 150 },
+          { label: "화분", img: PROP + "d-plant.jpg", x: -330, z: 260, w: 110, h: 150 },
+          { label: "서버 랙 3대", img: PROP + "d-rackrow.jpg", x: -335, z: -265, w: 250, h: 177 },
+          { label: "네트워크 랙", img: PROP + "d-rackclosed.jpg", x: 345, z: 225, w: 115, h: 170 },
+          { item: "rack", label: "서버 랙", img: PROP + "d-rackopen.jpg", x: 335, z: 60, w: 150, h: 165 },
           { label: "CCTV 모니터 벽", img: PROP + "d-cctvwall.jpg", x: -74, z: -400, y: 138, w: 300, h: 168, face: 0 },
           { item: "sign", label: "CCTV 안내판", img: PROP + "1087219326_402df383b16546d5a26d01310b1ca1f9.jpg", x: 118, z: -345, w: 120, h: 164, face: 0 },
           { item: "door", label: "관제실 출입문", img: PROP + "1087219404_ee20515a7e4648f18699684e8d8b6154.jpg", x: 246, z: -353, w: 180, h: 240, face: 0 },
-          { item: "server", label: "녹화 서버", img: PROP + "1087219470_e6f307a2ace4479e85e56e0466feb21c.jpg", x: 279, z: -98, w: 130, h: 180 },
+          { item: "server", label: "녹화 서버", img: PROP + "1087219470_e6f307a2ace4479e85e56e0466feb21c.jpg", x: 340, z: -110, w: 125, h: 175 },
           { item: "ctrl", label: "관제 모니터", img: PROP + "1087219515_9757e56e2db54e23a3e237d28bbe831f.jpg", x: -74, z: -295, w: 260, h: 195, face: 0 }
         ] },
       image: IMG + "1070924639_300288ecc52b4c03a37ac56dfefa17f4.jpg",
@@ -151,6 +154,14 @@ window.GAME = {
               why: "촬영 범위와 시간은 안내판에 꼭 적어야 해요." },
             { text: "관리책임자 성명·연락처: (빈칸)", bad: true, label: "관리책임자·연락처 미기재",
               why: "관리책임자와 연락처도 안내판 필수 항목이에요." }
+          ] },
+        { id: "rack", name: "서버 랙", zoom: IMG + "z-rackopen.jpg", skin: "box", x: 12, y: 52, w: 14, h: 36,
+          entries: [
+            { text: "랙 문이 열린 채 열쇠가 꽂혀 있음", bad: true, label: "서버 랙 시건 안 함",
+              why: "영상이 저장되는 장비 랙은 항상 잠그고, 열쇠는 담당자가 따로 보관해요." },
+            { text: "랙 안 장비마다 자산 번호 라벨 부착", bad: false },
+            { text: "랙 뒤 케이블 묶음 정리 완료", bad: false },
+            { text: "무정전 전원장치(UPS) 연결", bad: false }
           ] },
         { id: "door", name: "관제실 출입문", zoom: IMG + "1087175023_8d09f995241e4422abe47109202acfed.jpg", skin: "box", x: 82, y: 30, w: 12, h: 40,
           entries: [
