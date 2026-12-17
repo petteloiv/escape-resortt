@@ -9,7 +9,7 @@
 <meta property="og:title" content="개인정보 개선항목 찾기">
 <meta property="og:description" content="개인정보보호 교육용 게임">
 <meta name="description" content="개인정보보호 교육용 게임">
-<link rel="stylesheet" href="style.css?v=20261217b">
+<link rel="stylesheet" href="style.css?v=20261217c">
 <style>
   body { overflow: hidden; }
   .host { position: fixed; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: minmax(0, 1fr) auto; gap: 14px 20px; padding: 18px 20px 14px; }
@@ -83,11 +83,11 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="firebase-config.js?v=20261217b"></script>
-<script src="data.js?v=20261217b"></script>
-<script src="core.js?v=20261217b"></script>
-<script src="qr.js?v=20261217b"></script>
-<script src="room3d.js?v=20261217b"></script>
+<script src="firebase-config.js?v=20261217c"></script>
+<script src="data.js?v=20261217c"></script>
+<script src="core.js?v=20261217c"></script>
+<script src="qr.js?v=20261217c"></script>
+<script src="room3d.js?v=20261217c"></script>
 <script>
 const { G, Sync, rooms, badEntries, totalBad, allFound, snow, sceneImg, h, photo } = ER;
 const KEY = "escape-room-v2:host";
@@ -224,7 +224,8 @@ function renderMain(room) {
   if (room.world && window.Room3D && !picking) {
     // 참가자와 같은 3D 방 (진행자는 둘러보기만, 정답 공개 때는 물건을 누르면 정답 표시)
     sc = h("div", { class: "scene is3d" });
-    Room3D.build(sc, room, itemId => { const it = room.items.find(i => i.id === itemId); if (it && S.phase === "reveal") showItem(it); });
+    // 진행자는 거리와 상관없이 물건을 눌러 확대 화면을 볼 수 있어요. 정답(O·해설)은 정답 공개 때만 표시
+    Room3D.build(sc, room, itemId => { const it = room.items.find(i => i.id === itemId); if (it) showItem(it, S.phase === "reveal"); }, { anyDistance: true });
   } else {
     sc = h("div", { class: "scene" }, sceneImg(room.image, room.name));
   }
@@ -235,9 +236,9 @@ function renderMain(room) {
   main.append(photo(sc));
 }
 
-function showItem(it) {
-  const list = it.entries.map(en => h("div", { class: "entry" + (en.bad ? " found" : "") }, en.text, en.bad ? h("span", { class: "stamp o" }, "O") : null,
-    en.bad && en.why ? h("div", { class: "muted", style: "font-size:14px;margin-top:4px" }, en.why) : null));
+function showItem(it, answers) {
+  const list = it.entries.map(en => { const mark = answers && en.bad; return h("div", { class: "entry" + (mark ? " found" : "") }, en.text, mark ? h("span", { class: "stamp o" }, "O") : null,
+    mark && en.why ? h("div", { class: "muted", style: "font-size:14px;margin-top:4px" }, en.why) : null); });
   const pic = it.zoom ? h("div", { class: "zoom-pic" }, h("img", { class: "zoom-img", src: it.zoom, alt: it.name })) : null;
   const box = h("div", { class: "zoom zoom-photo paper" }, pic, h("div", { class: "zoom-body" }, h("h3", null, it.name), list),
     h("button", { class: "close", "aria-label": "닫기", onclick: () => bg.remove() }, "✕"));

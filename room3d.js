@@ -55,7 +55,8 @@
     img.src = src;
   }
 
-  function build(container, room, onPick) {
+  function build(container, room, onPick, opts) {
+    opts = opts || {};
     const W = room.world, [RW, RD] = W.size || [1000, 1000], RH = W.height || 290;
     const view = document.createElement("div"); view.className = "view3d";
     const cam = document.createElement("div"); cam.className = "cam3d";
@@ -106,7 +107,7 @@
     const keys = {};
     const toast = document.createElement("div"); toast.className = "toast3d"; view.append(toast);
     const help = document.createElement("div"); help.className = "help3d";
-    help.innerHTML = "<b>↑↓</b> 걷기 · <b>←→</b> 돌기 · 화면 끌어서 둘러보기 · 반짝이는 물건 가까이 가서 클릭";
+    help.innerHTML = "<b>↑↓</b>·휠 걷기 · <b>←→</b> 돌기 · 화면 끌어서 둘러보기 · 반짝이는 물건 가까이 가서 클릭";
     view.append(help);
     setTimeout(() => help.classList.add("fade"), 6000);
 
@@ -133,7 +134,7 @@
     }
     function dist(pr) { return Math.hypot(pr.x - st.x, pr.z - st.z); }
     function tryPick(pr, el) {
-      if (dist(pr) > REACH) return say("조금 더 가까이 가 보세요");
+      if (!opts.anyDistance && dist(pr) > REACH) return say("조금 더 가까이 가 보세요");
       onPick(pr.item, el);
     }
 
@@ -150,6 +151,15 @@
     const endDrag = () => { drag = null; };
     view.addEventListener("pointerup", endDrag); view.addEventListener("pointercancel", endDrag);
 
+    // 마우스 휠: 위로 굴리면 앞으로, 아래로 굴리면 뒤로 (트랙패드 좌우 밀기는 돌기)
+    let wheelPend = 0;
+    view.addEventListener("wheel", e => {
+      e.preventDefault();
+      const k = e.deltaMode === 1 ? 30 : e.deltaMode === 2 ? 600 : 1;   // 줄·페이지 단위 휠 보정
+      wheelPend = Math.max(-320, Math.min(320, wheelPend - e.deltaY * k * .7));
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) st.yaw += e.deltaX * k * .15;
+    }, { passive: false });
+
     let P = 600, last = performance.now(), alive = true, bob = 0;
     function fit() { P = Math.max(260, view.clientWidth * .42); view.style.perspective = P + "px"; }
     fit(); const ro = new ResizeObserver(fit); ro.observe(view);
@@ -161,14 +171,19 @@
       if (keys.left) st.yaw -= TURN * dt;
       if (keys.right) st.yaw += TURN * dt;
       const mv = (keys.up ? 1 : 0) - (keys.down ? 1 : 0);
-      if (mv) {
+      let step = SPEED * dt * mv;
+      if (!mv && Math.abs(wheelPend) > .5) {
+        step = Math.sign(wheelPend) * Math.min(Math.abs(wheelPend), SPEED * 1.6 * dt);
+        wheelPend -= step;
+      }
+      if (step) {
         const a = st.yaw * Math.PI / 180;
-        let nx = st.x + Math.sin(a) * SPEED * dt * mv, nz = st.z - Math.cos(a) * SPEED * dt * mv;
+        let nx = st.x + Math.sin(a) * step, nz = st.z - Math.cos(a) * step;
         const m = 90;
         nx = Math.max(-RW / 2 + m, Math.min(RW / 2 - m, nx));
         nz = Math.max(-RD / 2 + m, Math.min(RD / 2 - m, nz));
         // 소품에 부딪히면 멈춤
-        if (!props.some(({ pr }) => !pr.y && blocks(pr, nx, nz))) { st.x = nx; st.z = nz; }
+        if (!props.some(({ pr }) => !pr.y && blocks(pr, nx, nz))) { st.x = nx; st.z = nz; } else wheelPend = 0;
         bob += dt * 9;
       }
       const by = Math.sin(bob) * 3;
