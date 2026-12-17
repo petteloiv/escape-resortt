@@ -4,5 +4,5 @@
 
 - 내용: data.js
 - 접속 설정: firebase-config.js
-- DB 규칙: firebase-rules.json (`HOST_UID_HERE`를 진행자 계정 UID로 바꿔서 콘솔에 게시)
+- DB 규칙: firebase-rules.json
 - 배포 설정: firebase.json

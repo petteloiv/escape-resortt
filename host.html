@@ -82,7 +82,6 @@
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="data.js"></script>
@@ -100,7 +99,7 @@ function save() {
   if (Sync.mode === "local") try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
   Sync.publish(S); render();
 }
-Sync.onError = () => showAlert("진행 상태를 저장하지 못했어요. 진행자로 등록된 계정인지 확인해 주세요.");
+Sync.onError = () => showAlert("진행 상태를 저장하지 못했어요. 인터넷 연결을 확인해 주세요.");
 function showAlert(msg) {
   document.querySelectorAll(".alert").forEach(n => n.remove());
   const el = h("div", { class: "alert" }, msg); document.body.append(el); setTimeout(() => el.remove(), 6000);
@@ -281,7 +280,6 @@ function renderControls() {
     const m = h("div", { class: "gear-menu" });
     if (S.phase !== "lobby" && S.phase !== "end") m.append(B(picking ? "좌표 찍기 끄기" : "좌표 찍기", () => { picking = !picking; menuOpen = false; render(); }, "btn ghost"));
     m.append(B("처음부터", () => { menuOpen = false; if (confirm("모든 진행 기록과 참가자 목록을 지우고 처음부터 시작할까요?")) { S = fresh(); save(); } else renderControls(); }, "btn ghost"));
-    if (Sync.mode === "firebase") m.append(B("로그아웃", () => { menuOpen = false; started = false; Sync.signOut().then(() => location.reload()); }, "btn ghost"));
     document.body.append(m);
   }
 }

@@ -22,22 +22,25 @@
   let Sync;
 
   if (useFB) {
-    // ---------- 동기화 (Firebase 모드) ----------
-    // 진행자: 이메일 로그인 / 참가자: 익명 로그인 (개인정보 없이 기기 구분용)
+    // ---------- 동기화 (Firebase 모드, 로그인 없이) ----------
+    // 기기마다 임의 번호(uid)를 만들어 이 브라우저에 저장해 두고 메시지에 같이 적어요 (개인정보 아님)
     firebase.initializeApp(cfg);
-    const db = firebase.database(), auth = firebase.auth();
+    const db = firebase.database();
     const root = db.ref(cfg.gamePath || "escape-room");
     db.ref(".info/serverTimeOffset").on("value", s => { offset = s.val() || 0; });
-    const uid = () => auth.currentUser && auth.currentUser.uid;
+    const SLOT = new URLSearchParams(location.search).get("slot") || "";
+    let myId = null;
+    try { myId = localStorage.getItem("er-uid" + SLOT); } catch (e) {}
+    if (!myId) { myId = "d" + Math.random().toString(36).slice(2, 12); try { localStorage.setItem("er-uid" + SLOT, myId); } catch (e) {} }
     Sync = {
       mode: "firebase",
-      uid,
-      onAuth(fn) { auth.onAuthStateChanged(u => fn(u && !u.isAnonymous ? u : null, u)); },
-      signInHost(email, pw) { return auth.signInWithEmailAndPassword(email, pw); },
-      signInGuest() { return auth.currentUser ? Promise.resolve(auth.currentUser) : auth.signInAnonymously().then(c => c.user); },
-      signOut() { return auth.signOut(); },
-      // 참가자 → 진행자 (편지함에 넣고, 진행자가 읽으면 지움). 보낸 기기의 uid를 같이 적음
-      send(msg) { return root.child("inbox").push(Object.assign({}, msg, { uid: uid() })); },
+      uid: () => myId,
+      onAuth(fn) { fn({ uid: myId }, { uid: myId }); },
+      signInHost() { return Promise.resolve(); },
+      signInGuest() { return Promise.resolve({ uid: myId }); },
+      signOut() { return Promise.resolve(); },
+      // 참가자 → 진행자 (편지함에 넣고, 진행자가 읽으면 지움)
+      send(msg) { return root.child("inbox").push(Object.assign({}, msg, { uid: myId })); },
       onMessage(fn) { root.child("inbox").on("child_added", snap => { const m = snap.val(); snap.ref.remove().catch(() => {}); if (m) fn(m); }); },
       // 진행자 → 모두 (전체 상태)
       publish(state) { return root.child("state").set(JSON.parse(JSON.stringify(state))).catch(e => Sync.onError && Sync.onError(e)); },
