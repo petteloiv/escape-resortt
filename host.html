@@ -92,7 +92,7 @@ const { G, Sync, rooms, badEntries, totalBad, allFound, snow, sceneImg, h, photo
 const KEY = "escape-room-v2:host";
 let S = null;          // 진행 상태 (로그인 후 불러옴)
 let hostUser = null;
-function fresh() { return { phase: "lobby", roomIdx: 0, teams: {} }; }
+function fresh() { return { v: 2, phase: "lobby", roomIdx: 0, teams: {} }; }
 function loadLocal() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
 function save() {
   if (!S) return;
@@ -117,7 +117,7 @@ Sync.onAuth(user => {
   // DB에 진행 중인 상태가 있으면 이어서, 없으면 새로
   const restore = Sync.mode === "local" ? Promise.resolve(loadLocal()) : Sync.fetchState().catch(() => null);
   restore.then(st => {
-    S = st && st.phase ? st : fresh();
+    S = st && st.v === 2 && st.phase ? st : fresh();   // 예전 버전의 진행 기록은 버리고 새로 시작
     S.teams = S.teams || {};
     Object.values(S.teams).forEach(t => { t.found = t.found || {}; t.sub = t.sub || {}; });
     Sync.onMessage(onMsg);

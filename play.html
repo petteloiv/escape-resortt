@@ -47,7 +47,7 @@ function memoRoomHeader(room) {
 }
 
 // ---------- 접속: 익명 로그인 후 상태 받기 ----------
-Sync.signInGuest().then(() => Sync.onState(s => { state = s; render(); }))
+Sync.signInGuest().then(() => { render(); Sync.onState(s => { state = s; render(); }); })
   .catch(() => { stage.innerHTML = ""; stage.append(page(h("div", { class: "center", style: "position:absolute;inset:0" }, h("div", { class: "card" }, "연결하지 못했어요. 잠시 후 새로고침해 주세요.")))); });
 setInterval(() => { if (state) ER.mood(team && me() && state.phase !== "lobby" && state.phase !== "end" ? "room" : state.phase === "end" ? "end" : "lobby"); }, 500);
 
@@ -61,7 +61,7 @@ function mySub(room) { const t = me(); return t && t.sub && t.sub[room.id]; }
 function render() {
   const room = state && rooms[state.roomIdx];
   let key;
-  if (!team || !me()) key = state && state.phase !== "lobby" ? "late" : "join";
+  if (!team || !me()) key = state && state.v === 2 && state.phase !== "lobby" ? "late" : "join";
   else if (!state || state.phase === "lobby") key = "wait";
   else if (state.phase === "end") key = "end";
   else key = "room:" + state.roomIdx;
