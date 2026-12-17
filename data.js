@@ -85,7 +85,6 @@ window.GAME = {
           { item: "cabinet", label: "서류 보관함", img: PROP + "1087214620_e91458fb440544aab1e57dfbce04da96.jpg", x: 262, z: -271, w: 160, h: 215 },
           { item: "contract", label: "책상 위 서류", img: PROP + "1087214674_54302aa42ecb407b8f305614ff8e1ede.jpg", x: -33, z: -295, w: 230, h: 172, face: 0 },
           { item: "pc", label: "자리 비운 PC", img: PROP + "1087214745_cd116b017f624192975237a396a6af74.jpg", x: -246, z: -123, w: 240, h: 180 },
-          { item: "locked", label: "잠긴 캐비닛", img: PROP + "d-cabinet.jpg", x: -330, z: 300, w: 130, h: 175 },
           { item: "account", label: "계정 메모", note: "ID\nteam01", x: -271, z: -102, y: 112, w: 34, h: 30 }
         ] },
       image: IMG + "1087142534_33260a25ba3941daac17427b58e77eb7.jpg",
@@ -105,13 +104,6 @@ window.GAME = {
             { text: "표준 개인정보처리위탁 계약서 양식 사용", bad: false },
             { text: "수탁사 교육·점검 조항 포함", bad: false },
             { text: "위탁 업무 범위와 재위탁 제한 조항 명시", bad: false }
-          ] },
-        { id: "locked", name: "잠긴 캐비닛", skin: "box", x: 2, y: 40, w: 8, h: 30,
-          entries: [
-            { text: "퇴직자 서류를 따로 모아 보관 중", bad: false },
-            { text: "캐비닛 잠금장치 사용 중", bad: false },
-            { text: "열쇠는 담당자가 따로 보관", bad: false },
-            { text: "캐비닛 문에 보존기간 표 부착", bad: false }
           ] },
         { id: "account", name: "계정 메모", zoom: IMG + "1087168359_807f5812f4404f87a298e6f6234ea0ba.jpg", skin: "paper", x: 28, y: 45, w: 7, h: 9,
           entries: [
