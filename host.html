@@ -87,6 +87,7 @@
 <script src="data.js"></script>
 <script src="core.js"></script>
 <script src="qr.js"></script>
+<script src="room3d.js"></script>
 <script>
 const { G, Sync, rooms, badEntries, totalBad, allFound, snow, sceneImg, h, photo } = ER;
 const KEY = "escape-room-v2:host";
@@ -219,7 +220,14 @@ function renderMain(room) {
     snow(sc, 40); return main.append(photo(sc));
   }
   if (S.phase === "end") return main.append(photo(endBoard()));
-  const sc = h("div", { class: "scene" }, sceneImg(room.image, room.name));
+  let sc;
+  if (room.world && window.Room3D && !picking) {
+    // 참가자와 같은 3D 방 (진행자는 둘러보기만, 정답 공개 때는 물건을 누르면 정답 표시)
+    sc = h("div", { class: "scene is3d" });
+    Room3D.build(sc, room, itemId => { const it = room.items.find(i => i.id === itemId); if (it && S.phase === "reveal") showItem(it); });
+  } else {
+    sc = h("div", { class: "scene" }, sceneImg(room.image, room.name));
+  }
   snow(sc, 35);
   if (S.phase === "room") ER.roomIntro(room);
   if (S.phase === "reveal") sc.append(revealPanel(room));
@@ -227,6 +235,15 @@ function renderMain(room) {
   main.append(photo(sc));
 }
 
+function showItem(it) {
+  const list = it.entries.map(en => h("div", { class: "entry" + (en.bad ? " found" : "") }, en.text, en.bad ? h("span", { class: "stamp o" }, "O") : null,
+    en.bad && en.why ? h("div", { class: "muted", style: "font-size:14px;margin-top:4px" }, en.why) : null));
+  const pic = it.zoom ? h("div", { class: "zoom-pic" }, h("img", { class: "zoom-img", src: it.zoom, alt: it.name })) : null;
+  const box = h("div", { class: "zoom zoom-photo paper" }, pic, h("div", { class: "zoom-body" }, h("h3", null, it.name), list),
+    h("button", { class: "close", "aria-label": "닫기", onclick: () => bg.remove() }, "✕"));
+  const bg = h("div", { class: "zoom-bg", onclick: e => e.target === bg && bg.remove() }, box);
+  document.body.append(bg);
+}
 function revealPanel(room) {
   return h("div", { class: "reveal card taped" }, h("h3", { style: "margin-top:0" }, `정답 · 위반 항목 ${totalBad(room)}개`),
     h("ol", null, badEntries(room).map(b => h("li", null, h("b", null, b.entry.label), h("div", { class: "muted", style: "font-size:14px" }, `${b.item.name} — ${b.entry.text}`), b.entry.why ? h("div", { style: "font-size:14px" }, b.entry.why) : null))));
