@@ -9,7 +9,7 @@
 <meta property="og:title" content="개인정보 개선항목 찾기">
 <meta property="og:description" content="개인정보보호 교육용 게임">
 <meta name="description" content="개인정보보호 교육용 게임">
-<link rel="stylesheet" href="style.css?v=20261217d">
+<link rel="stylesheet" href="style.css?v=20261217e">
 </head>
 <body>
 <div class="stage" id="stage"></div>
@@ -20,10 +20,10 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="firebase-config.js?v=20261217d"></script>
-<script src="data.js?v=20261217d"></script>
-<script src="core.js?v=20261217d"></script>
-<script src="room3d.js?v=20261217d"></script>
+<script src="firebase-config.js?v=20261217e"></script>
+<script src="data.js?v=20261217e"></script>
+<script src="core.js?v=20261217e"></script>
+<script src="room3d.js?v=20261217e"></script>
 <script>
 const { G, Sync, rooms, badEntries, totalBad, snow, pageTurn, sceneImg, h, photo } = ER;
 const stage = document.getElementById("stage");
@@ -35,6 +35,7 @@ let state = null, screenKey = "", ui = {};
 let wrong = 0, lockUntil = 0;
 const localFound = {};        // 방별로 이 기기에서 찾은 항목 (진행자 화면 반영 전에도 O 유지)
 const pendingSub = {};        // 제출 버튼을 눌렀는지
+const opened = new Set();     // 열어 본 물건 (위반 없는 물건은 열어 보면 다 푼 것으로 표시)
 
 // ---------- 메모판 ----------
 const memo = document.getElementById("memo"), memoText = document.getElementById("memoText");
@@ -149,6 +150,7 @@ function buildEnd() {
 function hash(t) { let x = 2166136261; for (const c of t) { x ^= c.charCodeAt(0); x = Math.imul(x, 16777619) >>> 0; } x ^= x >>> 15; x = Math.imul(x, 2246822507) >>> 0; x ^= x >>> 13; return x >>> 0; }
 function openZoom(room, it, btn) {
   if (Date.now() < lockUntil || !canPlay()) return;
+  opened.add(room.id + "/" + it.id);
   const r = btn.getBoundingClientRect();
   const fx = r.left + r.width / 2 - innerWidth / 2 + "px", fy = r.top + r.height / 2 - innerHeight / 2 + "px";
   const found = myFound(room);
@@ -186,6 +188,7 @@ function choose(room, en, key, b) {
     b.classList.add("found"); b.append(h("span", { class: "stamp o" }, "O"));
     (localFound[room.id] = localFound[room.id] || []).push(key);
     Sync.send({ type: "found", team, roomId: room.id, key });
+    markDone(room);
   } else {
     const s = h("span", { class: "stamp x fade" }, "✕"); b.append(s); setTimeout(() => s.remove(), 1600);
     if (++wrong >= G.wrongLimit) { wrong = 0; lockUntil = Date.now() + G.lockSeconds * 1000; showLock(); }
@@ -200,8 +203,20 @@ function showLock() {
 function canPlay() { const room = state && rooms[state.roomIdx]; return state && state.phase === "room" && room && !mySub(room) && !pendingSub[room.id]; }
 
 // ---------- 화면 갱신 ----------
+// 다 푼 물건(위반을 모두 찾음, 위반 없는 물건은 열어 봄)은 회색 빛으로
+function markDone(room) {
+  if (!ui.world || !ui.world.props) return;
+  const found = myFound(room);
+  room.items.forEach(it => {
+    const el = ui.world.props[it.id]; if (!el) return;
+    const bads = it.entries.map((e, i) => e.bad ? it.id + ":" + i : null).filter(Boolean);
+    const done = bads.length ? bads.every(k => found.has(k)) : opened.has(room.id + "/" + it.id);
+    el.classList.toggle("done", done);
+  });
+}
 function update() {
   if (!state || !ui.room) return;
+  markDone(ui.room);
   const room = ui.room, sub = mySub(room);
   let msg = "", sub2 = "";
   if (state.phase === "room" && (sub || pendingSub[room.id])) msg = "제출 완료! 진행자를 기다려요";

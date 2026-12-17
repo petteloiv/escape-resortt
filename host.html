@@ -9,7 +9,7 @@
 <meta property="og:title" content="개인정보 개선항목 찾기">
 <meta property="og:description" content="개인정보보호 교육용 게임">
 <meta name="description" content="개인정보보호 교육용 게임">
-<link rel="stylesheet" href="style.css?v=20261217d">
+<link rel="stylesheet" href="style.css?v=20261217e">
 <style>
   body { overflow: hidden; }
   .host { position: fixed; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: minmax(0, 1fr) auto; gap: 14px 20px; padding: 18px 20px 14px; }
@@ -83,11 +83,11 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="firebase-config.js?v=20261217d"></script>
-<script src="data.js?v=20261217d"></script>
-<script src="core.js?v=20261217d"></script>
-<script src="qr.js?v=20261217d"></script>
-<script src="room3d.js?v=20261217d"></script>
+<script src="firebase-config.js?v=20261217e"></script>
+<script src="data.js?v=20261217e"></script>
+<script src="core.js?v=20261217e"></script>
+<script src="qr.js?v=20261217e"></script>
+<script src="room3d.js?v=20261217e"></script>
 <script>
 const { G, Sync, rooms, badEntries, totalBad, allFound, snow, sceneImg, h, photo } = ER;
 const KEY = "escape-room-v2:host";
@@ -225,8 +225,8 @@ function renderMain(room) {
     // 참가자와 같은 3D 방 (진행자는 둘러보기만, 정답 공개 때는 물건을 누르면 정답 표시)
     sc = h("div", { class: "scene is3d" });
     // 진행자는 거리와 상관없이 물건을 눌러 참가자처럼 풀어 볼 수 있어요
-    hostFound.clear();
-    Room3D.build(sc, room, itemId => { const it = room.items.find(i => i.id === itemId); if (it) showItem(it); }, { anyDistance: true });
+    hostFound.clear(); hostOpened.clear(); hostRoom = room;
+    hostWorld = Room3D.build(sc, room, itemId => { const it = room.items.find(i => i.id === itemId); if (it) showItem(it); }, { anyDistance: true });
   } else {
     sc = h("div", { class: "scene" }, sceneImg(room.image, room.name));
   }
@@ -237,9 +237,19 @@ function renderMain(room) {
 }
 
 // 진행자도 참가자처럼 풀어 볼 수 있어요 (진행자 화면에서만 표시, 제출·점수와는 상관없음)
-const hostFound = new Set();
+const hostFound = new Set(), hostOpened = new Set();
+let hostWorld = null, hostRoom = null;
+function hostMarkDone() {
+  if (!hostWorld || !hostRoom) return;
+  hostRoom.items.forEach(it => {
+    const el = hostWorld.props[it.id]; if (!el) return;
+    const bads = it.entries.map((e, i) => e.bad ? it.id + ":" + i : null).filter(Boolean);
+    el.classList.toggle("done", bads.length ? bads.every(k => hostFound.has(k)) : hostOpened.has(it.id));
+  });
+}
 function hash(t) { let x = 2166136261; for (const c of t) { x ^= c.charCodeAt(0); x = Math.imul(x, 16777619) >>> 0; } x ^= x >>> 15; x = Math.imul(x, 2246822507) >>> 0; x ^= x >>> 13; return x >>> 0; }
 function showItem(it) {
+  hostOpened.add(it.id); hostMarkDone();
   const order = it.entries.map((_, i) => i).sort((a, b) => hash(it.id + a) - hash(it.id + b));   // 참가자 화면과 같은 순서
   const list = order.map((i, n) => {
     const en = it.entries[i], key = it.id + ":" + i;
@@ -247,7 +257,7 @@ function showItem(it) {
     if (hostFound.has(key)) b.append(h("span", { class: "stamp o" }, "O"));
     b.onclick = () => {
       if (b.classList.contains("found")) return;
-      if (en.bad) { hostFound.add(key); b.classList.add("found"); b.append(h("span", { class: "stamp o" }, "O")); }
+      if (en.bad) { hostFound.add(key); b.classList.add("found"); b.append(h("span", { class: "stamp o" }, "O")); hostMarkDone(); }
       else { const x = h("span", { class: "stamp x fade" }, "✕"); b.append(x); setTimeout(() => x.remove(), 1600); }
     };
     return b;

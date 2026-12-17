@@ -424,12 +424,17 @@ body.memo-on .memo { display: flex; }
 .prop3d.noimg { background: #f6efdf; border-radius: 10px; color: var(--ink); font-family: var(--display); font-weight: 700; font-size: 22px;
   display: grid; place-items: center; box-shadow: 0 0 0 2px rgba(120,95,70,.3), 0 6px 14px rgba(0,0,0,.25); }
 .prop3d.cut { filter: drop-shadow(0 2px 0 rgba(255,255,255,.9)) drop-shadow(0 0 1px rgba(90,70,50,.5)); }
-.prop3d.clue.near { animation: glow3d 1.4s ease-in-out infinite; }
-.prop3d.clue.near.cut { animation: glow3dcut 1.4s ease-in-out infinite; }
-@keyframes glow3d { 50% { box-shadow: 0 0 0 3px #fffdf6, 0 0 28px 8px rgba(255,226,150,.9); } }
-@keyframes glow3dcut { 50% { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 14px rgba(255,220,140,.95)); } }
-.prop3d.clue.done::after { content: "✓"; position: absolute; right: -10px; top: -10px; width: 34px; height: 34px; border-radius: 50%;
-  background: var(--ok); color: #fff; font-size: 20px; display: grid; place-items: center; }
+/* 문제 물건: 거리와 상관없이 늘 금색으로 반짝임 / 다 푼 물건: 회색 빛 */
+.prop3d.clue { animation: gold3d 1.8s ease-in-out infinite; }
+.prop3d.clue.cut { animation: gold3dcut 1.8s ease-in-out infinite; }
+@keyframes gold3d {
+  0%, 100% { box-shadow: 0 0 0 2px #fff6d8, 0 0 14px 4px rgba(255,196,60,.75); }
+  50% { box-shadow: 0 0 0 3px #fff6d8, 0 0 34px 12px rgba(255,186,30,1); } }
+@keyframes gold3dcut {
+  0%, 100% { filter: drop-shadow(0 0 3px #fff2c4) drop-shadow(0 0 12px rgba(255,190,40,.95)) drop-shadow(0 0 4px rgba(255,205,70,1)); }
+  50% { filter: drop-shadow(0 0 4px #fff2c4) drop-shadow(0 0 28px rgba(255,180,20,1)) drop-shadow(0 0 10px rgba(255,210,80,1)); } }
+.prop3d.clue.done { animation: none; box-shadow: 0 0 0 2px #eeeeee, 0 0 16px 4px rgba(140,140,140,.8); }
+.prop3d.clue.done.cut { animation: none; box-shadow: none; filter: drop-shadow(0 0 3px #f0f0f0) drop-shadow(0 0 14px rgba(110,110,110,.95)); }
 .shadow3d { position: absolute; left: 0; top: 0; border-radius: 50%; background: radial-gradient(rgba(60,40,20,.35), transparent 70%); }
 /* 안내·토스트·방향 버튼 */
 .help3d { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 6; padding: 8px 16px; border-radius: 999px;
