@@ -102,8 +102,10 @@ window.GAME = {
           entries: [
             { text: "특산품 판매 위탁 계약서", bad: false },
             { text: "표준 개인정보처리위탁 계약서 양식 사용", bad: false },
-            { text: "수탁사 교육·점검 조항 포함", bad: false },
-            { text: "위탁 업무 범위와 재위탁 제한 조항 명시", bad: false }
+            { text: "수탁사가 배송 업무를 다른 업체에 다시 맡김 (사전 동의 없음)", bad: true, label: "동의 없는 재위탁",
+              why: "수탁사가 다른 업체에 다시 맡기려면 위탁한 회사의 사전 동의를 받아야 해요." },
+            { text: "작년에 끝난 위탁 계약, 개인정보 파기 확인 기록 없음", bad: true, label: "위탁 종료 후 파기 미확인",
+              why: "위탁 계약이 끝나면 수탁사가 개인정보를 파기했는지 파기 확인서로 확인하고 보관해요." }
           ] },
         { id: "account", name: "계정 메모", zoom: IMG + "1087168359_807f5812f4404f87a298e6f6234ea0ba.jpg", skin: "paper", x: 28, y: 45, w: 7, h: 9,
           entries: [
