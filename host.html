@@ -9,7 +9,7 @@
 <meta property="og:title" content="개인정보 개선항목 찾기">
 <meta property="og:description" content="개인정보보호 교육용 게임">
 <meta name="description" content="개인정보보호 교육용 게임">
-<link rel="stylesheet" href="style.css?v=20261217c">
+<link rel="stylesheet" href="style.css?v=20261217d">
 <style>
   body { overflow: hidden; }
   .host { position: fixed; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: minmax(0, 1fr) auto; gap: 14px 20px; padding: 18px 20px 14px; }
@@ -83,11 +83,11 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="firebase-config.js?v=20261217c"></script>
-<script src="data.js?v=20261217c"></script>
-<script src="core.js?v=20261217c"></script>
-<script src="qr.js?v=20261217c"></script>
-<script src="room3d.js?v=20261217c"></script>
+<script src="firebase-config.js?v=20261217d"></script>
+<script src="data.js?v=20261217d"></script>
+<script src="core.js?v=20261217d"></script>
+<script src="qr.js?v=20261217d"></script>
+<script src="room3d.js?v=20261217d"></script>
 <script>
 const { G, Sync, rooms, badEntries, totalBad, allFound, snow, sceneImg, h, photo } = ER;
 const KEY = "escape-room-v2:host";
@@ -224,30 +224,39 @@ function renderMain(room) {
   if (room.world && window.Room3D && !picking) {
     // 참가자와 같은 3D 방 (진행자는 둘러보기만, 정답 공개 때는 물건을 누르면 정답 표시)
     sc = h("div", { class: "scene is3d" });
-    // 진행자는 거리와 상관없이 물건을 눌러 확대 화면을 볼 수 있어요. 정답(O·해설)은 정답 공개 때만 표시
-    Room3D.build(sc, room, itemId => { const it = room.items.find(i => i.id === itemId); if (it) showItem(it, S.phase === "reveal"); }, { anyDistance: true });
+    // 진행자는 거리와 상관없이 물건을 눌러 참가자처럼 풀어 볼 수 있어요
+    hostFound.clear();
+    Room3D.build(sc, room, itemId => { const it = room.items.find(i => i.id === itemId); if (it) showItem(it); }, { anyDistance: true });
   } else {
     sc = h("div", { class: "scene" }, sceneImg(room.image, room.name));
   }
   snow(sc, 35);
   if (S.phase === "room") ER.roomIntro(room);
-  if (S.phase === "reveal") sc.append(revealPanel(room));
   if (picking) sc.append(pickLayer(room));
   main.append(photo(sc));
 }
 
-function showItem(it, answers) {
-  const list = it.entries.map(en => { const mark = answers && en.bad; return h("div", { class: "entry" + (mark ? " found" : "") }, en.text, mark ? h("span", { class: "stamp o" }, "O") : null,
-    mark && en.why ? h("div", { class: "muted", style: "font-size:14px;margin-top:4px" }, en.why) : null); });
+// 진행자도 참가자처럼 풀어 볼 수 있어요 (진행자 화면에서만 표시, 제출·점수와는 상관없음)
+const hostFound = new Set();
+function hash(t) { let x = 2166136261; for (const c of t) { x ^= c.charCodeAt(0); x = Math.imul(x, 16777619) >>> 0; } x ^= x >>> 15; x = Math.imul(x, 2246822507) >>> 0; x ^= x >>> 13; return x >>> 0; }
+function showItem(it) {
+  const order = it.entries.map((_, i) => i).sort((a, b) => hash(it.id + a) - hash(it.id + b));   // 참가자 화면과 같은 순서
+  const list = order.map((i, n) => {
+    const en = it.entries[i], key = it.id + ":" + i;
+    const b = h("button", { class: "entry" + (hostFound.has(key) ? " found" : "") }, h("span", { class: "num" }, "①②③④⑤"[n] || ""), en.text);
+    if (hostFound.has(key)) b.append(h("span", { class: "stamp o" }, "O"));
+    b.onclick = () => {
+      if (b.classList.contains("found")) return;
+      if (en.bad) { hostFound.add(key); b.classList.add("found"); b.append(h("span", { class: "stamp o" }, "O")); }
+      else { const x = h("span", { class: "stamp x fade" }, "✕"); b.append(x); setTimeout(() => x.remove(), 1600); }
+    };
+    return b;
+  });
   const pic = it.zoom ? h("div", { class: "zoom-pic" }, h("img", { class: "zoom-img", src: it.zoom, alt: it.name })) : null;
-  const box = h("div", { class: "zoom zoom-photo paper" }, pic, h("div", { class: "zoom-body" }, h("h3", null, it.name), list),
+  const box = h("div", { class: "zoom zoom-photo paper" }, pic, h("div", { class: "zoom-body" }, h("h3", null, it.name), h("p", { class: "ask" }, "개선이 필요한 항목을 골라요 · 없을 수도, 여러 개일 수도 있어요"), list),
     h("button", { class: "close", "aria-label": "닫기", onclick: () => bg.remove() }, "✕"));
   const bg = h("div", { class: "zoom-bg", onclick: e => e.target === bg && bg.remove() }, box);
   document.body.append(bg);
-}
-function revealPanel(room) {
-  return h("div", { class: "reveal card taped" }, h("h3", { style: "margin-top:0" }, `정답 · 위반 항목 ${totalBad(room)}개`),
-    h("ol", null, badEntries(room).map(b => h("li", null, h("b", null, b.entry.label), h("div", { class: "muted", style: "font-size:14px" }, `${b.item.name} — ${b.entry.text}`), b.entry.why ? h("div", { style: "font-size:14px" }, b.entry.why) : null))));
 }
 
 function renderTeams(room) {
@@ -287,7 +296,7 @@ function renderControls() {
     if (left && !confirm(`아직 제출하지 않은 ${left}명은 지금까지 찾은 것으로 자동 제출돼요. 마감할까요?`)) return;
     closeRoom();
   }, "btn gold"));
-  if (S.phase === "closed") c.append(B("정답 공개", () => { S.phase = "reveal"; save(); }, "btn gold"));
+  if (S.phase === "closed") c.append(B("결과 공개", () => { S.phase = "reveal"; save(); }, "btn gold"));
   if (S.phase === "reveal") c.append(B(nextLabel(), next, "btn gold"));
   c.append(h("span", { class: "sp" }));
   const gear = h("button", { class: "gear", "aria-label": "진행자 도구", onclick: () => { menuOpen = !menuOpen; renderControls(); } });

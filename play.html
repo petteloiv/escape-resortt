@@ -9,7 +9,7 @@
 <meta property="og:title" content="개인정보 개선항목 찾기">
 <meta property="og:description" content="개인정보보호 교육용 게임">
 <meta name="description" content="개인정보보호 교육용 게임">
-<link rel="stylesheet" href="style.css?v=20261217c">
+<link rel="stylesheet" href="style.css?v=20261217d">
 </head>
 <body>
 <div class="stage" id="stage"></div>
@@ -20,10 +20,10 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="firebase-config.js?v=20261217c"></script>
-<script src="data.js?v=20261217c"></script>
-<script src="core.js?v=20261217c"></script>
-<script src="room3d.js?v=20261217c"></script>
+<script src="firebase-config.js?v=20261217d"></script>
+<script src="data.js?v=20261217d"></script>
+<script src="core.js?v=20261217d"></script>
+<script src="room3d.js?v=20261217d"></script>
 <script>
 const { G, Sync, rooms, badEntries, totalBad, snow, pageTurn, sceneImg, h, photo } = ER;
 const stage = document.getElementById("stage");
@@ -205,7 +205,7 @@ function update() {
   const room = ui.room, sub = mySub(room);
   let msg = "", sub2 = "";
   if (state.phase === "room" && (sub || pendingSub[room.id])) msg = "제출 완료! 진행자를 기다려요";
-  else if (state.phase === "closed") msg = "마감됐어요", sub2 = sub && sub.auto ? "찾은 것까지 자동으로 제출했어요" : "진행자가 정답을 공개해요";
+  else if (state.phase === "closed") msg = "마감됐어요", sub2 = sub && sub.auto ? "찾은 것까지 자동으로 제출했어요" : "진행자가 결과를 공개해요";
   else if (state.phase === "reveal") msg = sub && sub.ok ? "탈출 성공!" : "아쉽게도 빠뜨린 위반이 있어요", sub2 = sub && sub.ok ? "다음 방을 기다려요" : "다음 방에서 계속 도전해요";
   ui.banner.style.display = msg ? "grid" : "none";
   ui.banner.innerHTML = ""; if (msg) ui.banner.append(h("div", { class: "card", style: "text-align:center" }, h("b", null, msg), sub2 ? h("div", { class: "muted", style: "margin-top:6px" }, sub2) : null));
